@@ -1,0 +1,24 @@
+# server/ (Express + Drizzle)
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Env (commit .env.example only)
+.env
+.env.*
+!.env.example
+
+# Generated code (drizzle/ migrations ARE committed)
+src/generated/
+
+# User uploads served locally in dev
+public/uploads/
+
+# Tests and tooling
+coverage/
+*.tsbuildinfo
+logs/
+*.log
