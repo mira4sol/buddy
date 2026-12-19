@@ -1,6 +1,6 @@
 ---
 name: quad-database
-description: Quad's PostgreSQL schema (23 tables), what is derived instead of stored, and common queries (current week, course progress). Read before changing server/src/db/schema.ts, writing queries, or adding any column or table.
+description: Quad's PostgreSQL schema (24 tables), what is derived instead of stored, and common queries (current week, course progress). Read before changing server/src/db/schema.ts, writing queries, or adding any column or table.
 ---
 
 # Quad: database design
@@ -31,7 +31,8 @@ The SQL below is the **reference design**. The source of truth in code is `serve
 | Online now, rosters, heartbeats | Redis presence keys |
 | Nudge limit (1 per pair per day) | Redis `sg:nudge:{from}:{to}`; the nudge itself is a notification |
 | Current week per course | `semesters.starts_on` + today |
-| Seats per table (6), team size (7), match prize (200 coins) | constants in code |
+| Seats per table (6), match prize (200 coins) | constants in code |
+| Group member counts, students without a group | `count(*)` on `team_members` |
 
 ## Schema
 
@@ -56,7 +57,8 @@ create table departments (
   id         uuid primary key default gen_random_uuid(),
   school_id  uuid not null references schools(id),
   slug       text not null,
-  name       text not null,
+  name       text not null unique,                 -- identifies the class across Quad
+  programme  text not null,                        -- 'BSc Artificial Intelligence'
   unique (school_id, slug)
 );
 
@@ -119,7 +121,7 @@ create table course_weeks (                        -- one row per item in a cour
   semester_id  uuid not null references semesters(id),
   week         smallint not null check (week between 1 and 20),
   week_title   text not null,                      -- 'Measures of dispersion'
-  position     smallint not null default 1,        -- order in the week; tests use 99
+  position     smallint not null default 1,        -- order in the week; tests use 99 (the assessment after the week, usually weeks 4 and 9)
   title        text not null,
   type         lms_item_type not null default 'reading',
   lms_url      text,
@@ -196,16 +198,27 @@ create table user_badges (
 );
 
 -- Teams (M9)
-create table teams (
+create table teams (                               -- a class's study group ('Study group 3')
   id             uuid primary key default gen_random_uuid(),
-  name           text not null unique,
-  department_id  uuid references departments(id)
+  name           text not null,
+  department_id  uuid not null references departments(id),  -- the class
+  created_by     uuid not null references users(id),
+  created_at     timestamptz not null default now(),
+  unique (department_id, name)
 );
 
 create table team_members (
   team_id  uuid not null references teams(id) on delete cascade,
   user_id  uuid not null unique references users(id) on delete cascade, -- one team per user
   primary key (team_id, user_id)
+);
+
+create table class_managers (                      -- students a rep or admin lets run one class
+  department_id  uuid not null references departments(id) on delete cascade,
+  user_id        uuid not null references users(id) on delete cascade,
+  added_by       uuid not null references users(id),
+  created_at     timestamptz not null default now(),
+  primary key (department_id, user_id)
 );
 
 create table team_matches (
@@ -227,7 +240,6 @@ create table invite_links (
   department_id  uuid not null references departments(id),
   programme      text not null,
   semester_id    uuid not null references semesters(id),
-  team_id        uuid references teams(id),
   expires_at     timestamptz,
   revoked_at     timestamptz,
   created_by     uuid not null references users(id),

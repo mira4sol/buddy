@@ -7,13 +7,16 @@ import type { CourseSummary } from '#/hooks/useTerm'
 import { weekItems } from '#/lib/lectures'
 import { LectureLinks } from './LectureLinks'
 import { WeekCheck } from './WeekCheck'
-import { useToggleLecture } from './useToggleLecture'
+import { AssessmentRow } from './AssessmentRow'
+import { useToggleAssessment, useToggleLecture } from './useToggleLecture'
+import { Fragment } from 'react'
 
 type WeekListProps = { summary: CourseSummary; currentWeek: number; className?: string }
 
 /** All twelve weeks of a course, each with its lectures and a tick box per lecture. */
 export const WeekList = ({ summary, currentWeek, className }: WeekListProps) => {
   const toggle = useToggleLecture()
+  const toggleAssessment = useToggleAssessment()
   const { course, done, lectures } = summary
   return (
     <ol className={cn('flex flex-col gap-2', className)}>
@@ -28,8 +31,8 @@ export const WeekList = ({ summary, currentWeek, className }: WeekListProps) => 
         const upcoming = !isDone && week > currentWeek
         const ticked = lecturesDoneIn(summary, week)
         return (
+          <Fragment key={week}>
           <li
-            key={week}
             className={cn(
               'flex gap-3 rounded-[18px] p-3 shadow-card transition-colors lg:gap-4 lg:p-3.5',
               isNow ? 'bg-hl-soft ring-1 ring-hl' : 'bg-surface',
@@ -103,6 +106,16 @@ export const WeekList = ({ summary, currentWeek, className }: WeekListProps) => 
               </ul>
             </div>
           </li>
+          {courseWeek.assessment ? (
+            <AssessmentRow
+              assessment={courseWeek.assessment}
+              week={week}
+              currentWeek={currentWeek}
+              lectures={lectures}
+              onToggle={() => toggleAssessment(course.id, week)}
+            />
+          ) : null}
+          </Fragment>
         )
       })}
     </ol>

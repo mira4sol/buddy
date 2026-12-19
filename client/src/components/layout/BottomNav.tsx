@@ -1,17 +1,16 @@
 import { Link } from '@tanstack/react-router'
 import { cn } from '#/lib/cn'
-import { navItems } from './navItems'
-import type { NavSection } from './navItems'
+import type { NavItem } from './navItems'
 
-type BottomNavProps = { active: NavSection | null }
+type BottomNavProps = { items: Array<NavItem>; active: string | null }
 
-export const BottomNav = ({ active }: BottomNavProps) => (
+export const BottomNav = ({ items, active }: BottomNavProps) => (
   <nav
     aria-label="Main"
     className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
   >
     <div className="mx-auto flex h-[84px] max-w-[640px] justify-between px-3 pt-2">
-      {navItems.map(({ section, label, to, icon: Icon }) => {
+      {items.map(({ section, label, to, icon: Icon }) => {
         const isActive = section === active
         return (
           <Link

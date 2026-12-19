@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { courses, lectureKey, lectureReward, seedDoneThrough, seedPartial, term } from '#/lib/sample-courses'
+import { assessmentKey, courses, lectureKey, lectureReward, seedDoneThrough, seedPartial, term } from '#/lib/sample-courses'
 import { addDays, dayKey, termWeek } from '#/lib/date'
 import { weekItems } from '#/lib/lectures'
 import { useStudyStore } from './useStudyStore'
@@ -21,6 +21,7 @@ const seedDone = Object.fromEntries(
       weekItems(w).forEach((_, l) => {
         done[lectureKey(week, l + 1)] = day < today ? day : today
       })
+      if (w.assessment) done[assessmentKey(week)] = addDays(day, 2) < today ? addDays(day, 2) : today
     })
     for (const lecture of seedPartial[course.id] ?? []) done[lectureKey(currentWeek, lecture)] = today
     return [course.id, done]
@@ -34,15 +35,14 @@ type CourseState = {
   done: Record<string, CourseDoneLectures>
   /** Days with study activity other than ticking lectures (reading sessions). */
   studyDays: Array<string>
-  /** Ticks a lecture, or unticks it. Returns the new state. */
-  toggleLecture: (courseId: string, week: number, lecture: number) => 'done' | 'undone'
+  /** Ticks an item (lectureKey or assessmentKey), or unticks it. Returns the new state. */
+  toggleItem: (courseId: string, key: string) => 'done' | 'undone'
 }
 
 export const useCourseStore = create<CourseState>()((set, get) => ({
   done: seedDone,
   studyDays: seedStudyDays,
-  toggleLecture: (courseId, week, lecture) => {
-    const key = lectureKey(week, lecture)
+  toggleItem: (courseId, key) => {
     const current = get().done[courseId] ?? {}
     const wasDone = key in current
     const next = { ...current }

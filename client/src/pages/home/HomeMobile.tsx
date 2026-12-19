@@ -7,7 +7,6 @@ import { CoinBalance } from '#/components/ui/CoinBalance'
 import { PageTitle } from '#/components/ui/PageTitle'
 import { Link } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
-import { courses, totalUnits } from '#/lib/sample-courses'
 import { RankLine } from './RankLine'
 import { StreakChip } from './StreakChip'
 import { ThisWeekCard } from './ThisWeekCard'
@@ -31,9 +30,9 @@ export const HomeMobile = () => {
       <RankLine />
       <Link to="/courses" className="flex items-center justify-between rounded-[22px] bg-surface p-4 shadow-card">
         <span>
-          <span className="block text-[15px] font-semibold">All {courses.length} courses</span>
+          <span className="block text-[15px] font-semibold">All {term.summaries.length} courses</span>
           <span className="block text-[12px] text-ink-2">
-            {totalUnits} units · {term.summaries.filter((s) => s.status === 'behind').length} behind
+            {term.totalUnits} units · {term.summaries.filter((s) => s.status === 'behind').length} behind
           </span>
         </span>
         <ChevronRight size={18} className="text-ink-3" />

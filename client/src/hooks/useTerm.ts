@@ -1,6 +1,7 @@
-import { courses, lectureKey, term } from '#/lib/sample-courses'
+import { lectureKey, term } from '#/lib/sample-courses'
 import { streaks, termWeek } from '#/lib/date'
 import { weekItems } from '#/lib/lectures'
+import { useMyCourses } from '#/store/useCatalogStore'
 import { useCourseStore } from '#/store/useCourseStore'
 import { useToday } from './useToday'
 import type { Course, CourseDoneLectures, CourseDoneWeeks } from '#/types/study'
@@ -54,7 +55,7 @@ const summarise = (course: Course, lectures: CourseDoneLectures, currentWeek: nu
     done,
     doneCount,
     currentDone: currentWeek in done,
-    pct: lecturesDone / lecturesTotal,
+    pct: lecturesTotal ? lecturesDone / lecturesTotal : 0,
     behindBy,
     status,
     nextWeek: weekNumbers.find((w) => !(w in done)) ?? null,
@@ -72,6 +73,7 @@ export const useTerm = () => {
   const today = useToday()
   const done = useCourseStore((s) => s.done)
   const studyDays = useCourseStore((s) => s.studyDays)
+  const courses = useMyCourses()
 
   const currentWeek = Math.min(term.weeks, Math.max(1, termWeek(term.startDay, today)))
   const summaries = courses
@@ -95,6 +97,7 @@ export const useTerm = () => {
     doneThisWeek: summaries.filter((s) => s.currentDone).length,
     weeksDone,
     weeksTotal,
-    termPct: weeksDone / weeksTotal,
+    termPct: weeksTotal ? weeksDone / weeksTotal : 0,
+    totalUnits: courses.reduce((sum, c) => sum + c.units, 0),
   }
 }

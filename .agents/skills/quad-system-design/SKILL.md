@@ -20,10 +20,10 @@ External: Google Identity (sign-in), S3-compatible storage (Cloudflare R2), a sp
 ## Sign-in (Google, Miva only, invite required)
 
 1. Client shows "Sign in with Google" via Google Identity Services with the `hd=miva.edu.ng` hint.
-2. Client sends the ID token to `POST /api/v1/auth/google` (and the invite token on first sign-in).
+2. Client sends the ID token to `POST /api/v1/auth/google` (and, on first sign-in, the invite token and the `teamId` the student picked).
 3. Server verifies signature and audience (google-auth-library), then requires `email_verified`, `hd === 'miva.edu.ng'` **and** an email ending `@miva.edu.ng`. Otherwise `403 NOT_MIVA_ACCOUNT`. Never trust the `hd` hint alone.
 4. Look up the user by `google_sub`. No user and no valid invite → `403 INVITE_REQUIRED`.
-5. First sign-in with a valid invite, in one transaction: create the user with the link's department and programme, insert `enrollments` for the link's courses, add a `team_members` row if the link has a team with room (max 7).
+5. First sign-in with a valid invite, in one transaction: create the user with the link's department and programme, insert `enrollments` for the link's courses, add a `team_members` row for the picked study group, which must belong to the link's department (otherwise `400`); required when the class has groups.
 6. Issue a 15-minute access JWT (kept in memory on the client) and a refresh token valid until sign-out (httpOnly, Secure, SameSite=Strict cookie; stored as a sha256 hash; rotated on each use; sign-out sets `revoked_at`).
 
 ## Sit, read, mark done
@@ -102,6 +102,8 @@ Prefix `sg:`. `{w}` = Monday of the week in Africa/Lagos (`2026-12-07`). Everyth
 
 - HTTPS only; CORS restricted to the client origin (replace the current `origin: '*'` before production); helmet on.
 - Every route except `/health` and `/api/v1/auth/*` requires the access JWT; role checks happen on the server.
+- `/api/v1/admin/*`: admins only (includes moving a student to another group of their class or deleting their `team_members` row).
+- `/api/v1/classes/:departmentId/*` (courses, weeks, groups, invite links): admin, or a `course_rep` of that department, or a `class_managers` row for it. Adding or removing managers: admin or that department's rep only. The server sets a class link's department from the route, never the body. A group can be deleted only when empty.
 - Validate all input with zod; Drizzle parameterises queries (no string-built SQL).
 - Rate limits: sign-in per IP; posts and clip uploads per user per minute; nudges one per pair per day.
 - Anti-cheat for self-reported ticks: daily XP cap; flag outliers (e.g. 20 ticks in 10 minutes) for admins.

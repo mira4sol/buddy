@@ -119,3 +119,12 @@ const shortDayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month:
 
 /** "3 Dec" for a day key. */
 export const formatShortDay = (key: string) => shortDayFormat.format(new Date(keyToUtc(key)))
+
+/** "today", "yesterday", "5d ago", "3w ago" between two day keys. */
+export const formatDaysAgo = (key: string, today: string) => {
+  const days = daysBetween(key, today)
+  if (days <= 0) return 'today'
+  if (days === 1) return 'yesterday'
+  if (days < 14) return `${days}d ago`
+  return `${Math.floor(days / 7)}w ago`
+}

@@ -1,4 +1,4 @@
-import { courses, term, totalUnits } from '#/lib/sample-courses'
+import { term } from '#/lib/sample-courses'
 import { percent } from '#/lib/date'
 import { cn } from '#/lib/cn'
 import { ProgressRing } from '#/components/ui/ProgressRing'
@@ -11,8 +11,8 @@ export const SemesterSummaryCard = ({ term: t, className }: SemesterSummaryCardP
   const behind = t.summaries.filter((s) => s.status === 'behind').length
   const facts = [
     { label: 'Weeks done', value: `${t.weeksDone}/${t.weeksTotal}` },
-    { label: 'Courses', value: String(courses.length) },
-    { label: 'Units', value: String(totalUnits) },
+    { label: 'Courses', value: String(t.summaries.length) },
+    { label: 'Units', value: String(t.totalUnits) },
     { label: 'Behind', value: String(behind) },
   ]
   return (

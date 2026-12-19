@@ -3,6 +3,7 @@ import { DesktopPage } from '#/components/layout/DesktopPage'
 import { MobileScreen } from '#/components/layout/MobileScreen'
 import {
   BadgesCard,
+  ConsoleLinkCards,
   LevelCard,
   ProfileHeader,
   ProgressLinkCard,
@@ -36,6 +37,7 @@ export const MePage = () => {
       <StarsLinkCard />
       <ProgressLinkCard />
       <StatTiles />
+      <ConsoleLinkCards />
       <BadgesCard />
     </MobileScreen>
   )

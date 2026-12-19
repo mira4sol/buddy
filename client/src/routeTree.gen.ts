@@ -10,26 +10,49 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CampusRouteImport } from './routes/campus'
+import { Route as ClassRouteImport } from './routes/class'
 import { Route as FeedRouteImport } from './routes/feed'
 import { Route as LibraryRouteImport } from './routes/library'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminInvitesRouteImport } from './routes/admin.invites'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as ClassIndexRouteImport } from './routes/class.index'
+import { Route as ClassGroupsRouteImport } from './routes/class.groups'
+import { Route as ClassInvitesRouteImport } from './routes/class.invites'
+import { Route as ClassManagersRouteImport } from './routes/class.managers'
 import { Route as CoursesIndexRouteImport } from './routes/courses.index'
 import { Route as CoursesCourseIdRouteImport } from './routes/courses.$courseId'
+import { Route as JoinTokenRouteImport } from './routes/join.$token'
 import { Route as MeIndexRouteImport } from './routes/me.index'
 import { Route as MeProgressRouteImport } from './routes/me.progress'
 import { Route as RanksIndexRouteImport } from './routes/ranks.index'
 import { Route as RanksStarsRouteImport } from './routes/ranks.stars'
 import { Route as SchoolIndexRouteImport } from './routes/school.index'
 import { Route as SchoolAiRouteImport } from './routes/school.ai'
+import { Route as AdminSchoolsIndexRouteImport } from './routes/admin.schools.index'
+import { Route as AdminSchoolsSchoolIdRouteImport } from './routes/admin.schools.$schoolId'
+import { Route as ClassCoursesCourseIdRouteImport } from './routes/class.courses.$courseId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CampusRoute = CampusRouteImport.update({
   id: '/campus',
   path: '/campus',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClassRoute = ClassRouteImport.update({
+  id: '/class',
+  path: '/class',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FeedRoute = FeedRouteImport.update({
@@ -42,6 +65,41 @@ const LibraryRoute = LibraryRouteImport.update({
   path: '/library',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInvitesRoute = AdminInvitesRouteImport.update({
+  id: '/invites',
+  path: '/invites',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const ClassIndexRoute = ClassIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ClassRoute,
+} as any)
+const ClassGroupsRoute = ClassGroupsRouteImport.update({
+  id: '/groups',
+  path: '/groups',
+  getParentRoute: () => ClassRoute,
+} as any)
+const ClassInvitesRoute = ClassInvitesRouteImport.update({
+  id: '/invites',
+  path: '/invites',
+  getParentRoute: () => ClassRoute,
+} as any)
+const ClassManagersRoute = ClassManagersRouteImport.update({
+  id: '/managers',
+  path: '/managers',
+  getParentRoute: () => ClassRoute,
+} as any)
 const CoursesIndexRoute = CoursesIndexRouteImport.update({
   id: '/courses/',
   path: '/courses/',
@@ -50,6 +108,11 @@ const CoursesIndexRoute = CoursesIndexRouteImport.update({
 const CoursesCourseIdRoute = CoursesCourseIdRouteImport.update({
   id: '/courses/$courseId',
   path: '/courses/$courseId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinTokenRoute = JoinTokenRouteImport.update({
+  id: '/join/$token',
+  path: '/join/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MeIndexRoute = MeIndexRouteImport.update({
@@ -82,101 +145,193 @@ const SchoolAiRoute = SchoolAiRouteImport.update({
   path: '/school/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminSchoolsIndexRoute = AdminSchoolsIndexRouteImport.update({
+  id: '/schools/',
+  path: '/schools/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSchoolsSchoolIdRoute = AdminSchoolsSchoolIdRouteImport.update({
+  id: '/schools/$schoolId',
+  path: '/schools/$schoolId',
+  getParentRoute: () => AdminRoute,
+} as any)
+const ClassCoursesCourseIdRoute = ClassCoursesCourseIdRouteImport.update({
+  id: '/courses/$courseId',
+  path: '/courses/$courseId',
+  getParentRoute: () => ClassRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/campus': typeof CampusRoute
+  '/class': typeof ClassRouteWithChildren
   '/feed': typeof FeedRoute
   '/library': typeof LibraryRoute
+  '/admin/invites': typeof AdminInvitesRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/class/groups': typeof ClassGroupsRoute
+  '/class/invites': typeof ClassInvitesRoute
+  '/class/managers': typeof ClassManagersRoute
   '/courses/$courseId': typeof CoursesCourseIdRoute
+  '/join/$token': typeof JoinTokenRoute
   '/me/progress': typeof MeProgressRoute
   '/ranks/stars': typeof RanksStarsRoute
   '/school/ai': typeof SchoolAiRoute
+  '/admin/': typeof AdminIndexRoute
+  '/class/': typeof ClassIndexRoute
   '/courses/': typeof CoursesIndexRoute
   '/me/': typeof MeIndexRoute
   '/ranks/': typeof RanksIndexRoute
   '/school/': typeof SchoolIndexRoute
+  '/admin/schools/$schoolId': typeof AdminSchoolsSchoolIdRoute
+  '/class/courses/$courseId': typeof ClassCoursesCourseIdRoute
+  '/admin/schools/': typeof AdminSchoolsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/campus': typeof CampusRoute
   '/feed': typeof FeedRoute
   '/library': typeof LibraryRoute
+  '/admin/invites': typeof AdminInvitesRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/class/groups': typeof ClassGroupsRoute
+  '/class/invites': typeof ClassInvitesRoute
+  '/class/managers': typeof ClassManagersRoute
   '/courses/$courseId': typeof CoursesCourseIdRoute
+  '/join/$token': typeof JoinTokenRoute
   '/me/progress': typeof MeProgressRoute
   '/ranks/stars': typeof RanksStarsRoute
   '/school/ai': typeof SchoolAiRoute
+  '/admin': typeof AdminIndexRoute
+  '/class': typeof ClassIndexRoute
   '/courses': typeof CoursesIndexRoute
   '/me': typeof MeIndexRoute
   '/ranks': typeof RanksIndexRoute
   '/school': typeof SchoolIndexRoute
+  '/admin/schools/$schoolId': typeof AdminSchoolsSchoolIdRoute
+  '/class/courses/$courseId': typeof ClassCoursesCourseIdRoute
+  '/admin/schools': typeof AdminSchoolsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/campus': typeof CampusRoute
+  '/class': typeof ClassRouteWithChildren
   '/feed': typeof FeedRoute
   '/library': typeof LibraryRoute
+  '/admin/invites': typeof AdminInvitesRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/class/groups': typeof ClassGroupsRoute
+  '/class/invites': typeof ClassInvitesRoute
+  '/class/managers': typeof ClassManagersRoute
   '/courses/$courseId': typeof CoursesCourseIdRoute
+  '/join/$token': typeof JoinTokenRoute
   '/me/progress': typeof MeProgressRoute
   '/ranks/stars': typeof RanksStarsRoute
   '/school/ai': typeof SchoolAiRoute
+  '/admin/': typeof AdminIndexRoute
+  '/class/': typeof ClassIndexRoute
   '/courses/': typeof CoursesIndexRoute
   '/me/': typeof MeIndexRoute
   '/ranks/': typeof RanksIndexRoute
   '/school/': typeof SchoolIndexRoute
+  '/admin/schools/$schoolId': typeof AdminSchoolsSchoolIdRoute
+  '/class/courses/$courseId': typeof ClassCoursesCourseIdRoute
+  '/admin/schools/': typeof AdminSchoolsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/campus'
+    | '/class'
     | '/feed'
     | '/library'
+    | '/admin/invites'
+    | '/admin/users'
+    | '/class/groups'
+    | '/class/invites'
+    | '/class/managers'
     | '/courses/$courseId'
+    | '/join/$token'
     | '/me/progress'
     | '/ranks/stars'
     | '/school/ai'
+    | '/admin/'
+    | '/class/'
     | '/courses/'
     | '/me/'
     | '/ranks/'
     | '/school/'
+    | '/admin/schools/$schoolId'
+    | '/class/courses/$courseId'
+    | '/admin/schools/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/campus'
     | '/feed'
     | '/library'
+    | '/admin/invites'
+    | '/admin/users'
+    | '/class/groups'
+    | '/class/invites'
+    | '/class/managers'
     | '/courses/$courseId'
+    | '/join/$token'
     | '/me/progress'
     | '/ranks/stars'
     | '/school/ai'
+    | '/admin'
+    | '/class'
     | '/courses'
     | '/me'
     | '/ranks'
     | '/school'
+    | '/admin/schools/$schoolId'
+    | '/class/courses/$courseId'
+    | '/admin/schools'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/campus'
+    | '/class'
     | '/feed'
     | '/library'
+    | '/admin/invites'
+    | '/admin/users'
+    | '/class/groups'
+    | '/class/invites'
+    | '/class/managers'
     | '/courses/$courseId'
+    | '/join/$token'
     | '/me/progress'
     | '/ranks/stars'
     | '/school/ai'
+    | '/admin/'
+    | '/class/'
     | '/courses/'
     | '/me/'
     | '/ranks/'
     | '/school/'
+    | '/admin/schools/$schoolId'
+    | '/class/courses/$courseId'
+    | '/admin/schools/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   CampusRoute: typeof CampusRoute
+  ClassRoute: typeof ClassRouteWithChildren
   FeedRoute: typeof FeedRoute
   LibraryRoute: typeof LibraryRoute
   CoursesCourseIdRoute: typeof CoursesCourseIdRoute
+  JoinTokenRoute: typeof JoinTokenRoute
   MeProgressRoute: typeof MeProgressRoute
   RanksStarsRoute: typeof RanksStarsRoute
   SchoolAiRoute: typeof SchoolAiRoute
@@ -195,11 +350,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/campus': {
       id: '/campus'
       path: '/campus'
       fullPath: '/campus'
       preLoaderRoute: typeof CampusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/class': {
+      id: '/class'
+      path: '/class'
+      fullPath: '/class'
+      preLoaderRoute: typeof ClassRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/feed': {
@@ -216,6 +385,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LibraryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/invites': {
+      id: '/admin/invites'
+      path: '/invites'
+      fullPath: '/admin/invites'
+      preLoaderRoute: typeof AdminInvitesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/class/': {
+      id: '/class/'
+      path: '/'
+      fullPath: '/class/'
+      preLoaderRoute: typeof ClassIndexRouteImport
+      parentRoute: typeof ClassRoute
+    }
+    '/class/groups': {
+      id: '/class/groups'
+      path: '/groups'
+      fullPath: '/class/groups'
+      preLoaderRoute: typeof ClassGroupsRouteImport
+      parentRoute: typeof ClassRoute
+    }
+    '/class/invites': {
+      id: '/class/invites'
+      path: '/invites'
+      fullPath: '/class/invites'
+      preLoaderRoute: typeof ClassInvitesRouteImport
+      parentRoute: typeof ClassRoute
+    }
+    '/class/managers': {
+      id: '/class/managers'
+      path: '/managers'
+      fullPath: '/class/managers'
+      preLoaderRoute: typeof ClassManagersRouteImport
+      parentRoute: typeof ClassRoute
+    }
     '/courses/': {
       id: '/courses/'
       path: '/courses'
@@ -228,6 +446,13 @@ declare module '@tanstack/react-router' {
       path: '/courses/$courseId'
       fullPath: '/courses/$courseId'
       preLoaderRoute: typeof CoursesCourseIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join/$token': {
+      id: '/join/$token'
+      path: '/join/$token'
+      fullPath: '/join/$token'
+      preLoaderRoute: typeof JoinTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/me/': {
@@ -272,15 +497,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SchoolAiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/schools/': {
+      id: '/admin/schools/'
+      path: '/schools'
+      fullPath: '/admin/schools/'
+      preLoaderRoute: typeof AdminSchoolsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/schools/$schoolId': {
+      id: '/admin/schools/$schoolId'
+      path: '/schools/$schoolId'
+      fullPath: '/admin/schools/$schoolId'
+      preLoaderRoute: typeof AdminSchoolsSchoolIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/class/courses/$courseId': {
+      id: '/class/courses/$courseId'
+      path: '/courses/$courseId'
+      fullPath: '/class/courses/$courseId'
+      preLoaderRoute: typeof ClassCoursesCourseIdRouteImport
+      parentRoute: typeof ClassRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminInvitesRoute: typeof AdminInvitesRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminSchoolsSchoolIdRoute: typeof AdminSchoolsSchoolIdRoute
+  AdminSchoolsIndexRoute: typeof AdminSchoolsIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminInvitesRoute: AdminInvitesRoute,
+  AdminUsersRoute: AdminUsersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminSchoolsSchoolIdRoute: AdminSchoolsSchoolIdRoute,
+  AdminSchoolsIndexRoute: AdminSchoolsIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface ClassRouteChildren {
+  ClassGroupsRoute: typeof ClassGroupsRoute
+  ClassInvitesRoute: typeof ClassInvitesRoute
+  ClassManagersRoute: typeof ClassManagersRoute
+  ClassIndexRoute: typeof ClassIndexRoute
+  ClassCoursesCourseIdRoute: typeof ClassCoursesCourseIdRoute
+}
+
+const ClassRouteChildren: ClassRouteChildren = {
+  ClassGroupsRoute: ClassGroupsRoute,
+  ClassInvitesRoute: ClassInvitesRoute,
+  ClassManagersRoute: ClassManagersRoute,
+  ClassIndexRoute: ClassIndexRoute,
+  ClassCoursesCourseIdRoute: ClassCoursesCourseIdRoute,
+}
+
+const ClassRouteWithChildren = ClassRoute._addFileChildren(ClassRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   CampusRoute: CampusRoute,
+  ClassRoute: ClassRouteWithChildren,
   FeedRoute: FeedRoute,
   LibraryRoute: LibraryRoute,
   CoursesCourseIdRoute: CoursesCourseIdRoute,
+  JoinTokenRoute: JoinTokenRoute,
   MeProgressRoute: MeProgressRoute,
   RanksStarsRoute: RanksStarsRoute,
   SchoolAiRoute: SchoolAiRoute,

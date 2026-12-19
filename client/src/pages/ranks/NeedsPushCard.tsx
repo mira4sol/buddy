@@ -3,7 +3,7 @@ import { Avatar } from '#/components/ui/Avatar'
 import { Button } from '#/components/ui/Button'
 import { Card } from '#/components/ui/Card'
 import { LiveDot } from '#/components/ui/LiveDot'
-import { initials } from './initials'
+import { initials } from '#/lib/initials'
 import { useNudge } from './useNudge'
 
 export const NeedsPushCard = () => {

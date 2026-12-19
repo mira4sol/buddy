@@ -16,6 +16,7 @@ import type {
   StarFactor,
   StarReader,
   TableMember,
+  UserRole,
   VoiceNote,
 } from '#/types/study'
 
@@ -61,6 +62,8 @@ export const me = {
   streakDays: 12,
   libraryHours: 46,
   weekXpBase: 640,
+  /** Admins see the Admin console link and can open /admin. */
+  role: 'admin' as UserRole,
 }
 
 export const team = {

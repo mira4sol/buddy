@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronRight, Clock, Flame, Pencil } from 'lucide-react'
+import { ChevronRight, Clock, Flame, Library, Pencil, ShieldCheck } from 'lucide-react'
+import { useMe } from '#/hooks/useMe'
 import { badgeImage, badges, me, person, semester, team, yourStars } from '#/lib/sample-data'
 import { useSemesterProgress } from './useSemesterProgress'
 import { cn } from '#/lib/cn'
@@ -60,6 +61,34 @@ export const StarsLinkCard = () => (
     <ChevronRight size={18} className="text-ink-3" />
   </Link>
 )
+
+const ConsoleCard = ({ to, icon: Icon, title, sub }: { to: '/admin' | '/class'; icon: typeof ShieldCheck; title: string; sub: string }) => (
+  <Link to={to} className={cn(linkCardClass, 'bg-ink text-white')}>
+    <span className="flex size-10 items-center justify-center rounded-xl bg-hl text-ink">
+      <Icon size={19} />
+    </span>
+    <span className="flex-1">
+      <span className="block text-[15px] font-semibold">{title}</span>
+      <span className="block text-[12px] text-white/60">{sub}</span>
+    </span>
+    <ChevronRight size={18} className="text-white/50" />
+  </Link>
+)
+
+/** The mobile way into the consoles, for the people allowed in. */
+export const ConsoleLinkCards = () => {
+  const access = useMe()
+  return (
+    <>
+      {access.canManageMyClass ? (
+        <ConsoleCard to="/class" icon={Library} title="Class console" sub="Courses, weekly topics and study groups" />
+      ) : null}
+      {access.isAdmin ? (
+        <ConsoleCard to="/admin" icon={ShieldCheck} title="Admin console" sub="Users, invite links and analytics" />
+      ) : null}
+    </>
+  )
+}
 
 export const ProgressLinkCard = () => {
   const { done, pct } = useSemesterProgress()

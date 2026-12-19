@@ -4,7 +4,7 @@ import { BottomNav } from './BottomNav'
 import { Sidebar } from './Sidebar'
 import { PdfViewerHost } from './PdfViewerHost'
 import { ToastHost } from './ToastHost'
-import { sectionFor } from './navItems'
+import { navFor } from './navItems'
 
 /**
  * Desktop (lg and up): sidebar + scrolling main. The library is a full-screen
@@ -13,14 +13,27 @@ import { sectionFor } from './navItems'
 export const AppShell = () => {
   const isDesktop = useIsDesktop()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const active = sectionFor(pathname)
-  // The reading room is a full-screen focus mode with no sidebar.
+  const { mode, items, active } = navFor(pathname)
+  // The reading room is a full-screen focus mode; the invite sign-up page is
+  // public. Neither shows navigation.
   const focusMode = pathname.startsWith('/library')
+  const bare = pathname.startsWith('/join')
+
+  if (bare) {
+    return (
+      <div className="min-h-dvh bg-paper">
+        <main>
+          <Outlet />
+        </main>
+        <ToastHost />
+      </div>
+    )
+  }
 
   if (isDesktop) {
     return (
       <div className="flex min-h-dvh bg-paper">
-        {!focusMode && <Sidebar active={active} />}
+        {!focusMode && <Sidebar items={items} active={active} mode={mode} />}
         <main className="min-w-0 flex-1">
           <Outlet />
         </main>
@@ -35,7 +48,7 @@ export const AppShell = () => {
       <main>
         <Outlet />
       </main>
-      <BottomNav active={active} />
+      <BottomNav items={items} active={active} />
       <ToastHost />
       <PdfViewerHost />
     </div>

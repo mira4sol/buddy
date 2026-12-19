@@ -5,7 +5,7 @@ import { formatNumber } from '#/lib/date'
 import { useStudyStore } from '#/store/useStudyStore'
 import { Avatar } from '#/components/ui/Avatar'
 import { Card } from '#/components/ui/Card'
-import { initials } from './initials'
+import { initials } from '#/lib/initials'
 
 const columns = 'grid grid-cols-[38px_170px_minmax(0,1fr)_80px_78px_78px_48px] items-center px-5'
 

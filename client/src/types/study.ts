@@ -170,6 +170,16 @@ export type Lecture = LectureLinks & {
   kind: LectureKind
 }
 
+/**
+ * A test or assignment that comes after a week's lectures (usually after
+ * weeks 4 and 9). Ticked on its own; it does not count toward the week.
+ */
+export type Assessment = {
+  title: string
+  /** The quiz or assignment on the LMS. */
+  url?: string | null
+}
+
 export type CourseWeek = LectureLinks & {
   /** The week's theme, e.g. "Capacitors". */
   title: string
@@ -177,6 +187,8 @@ export type CourseWeek = LectureLinks & {
   kind?: LectureKind
   /** Its lectures, in order; empty when the week is just a title (and links). */
   lectures: Array<Lecture>
+  /** The assessment taken after this week, if any. */
+  assessment?: Assessment | null
 }
 
 /** Lecture key ("5.2" = week 5, lecture 2) -> the Lagos day key it was ticked. */
@@ -184,3 +196,81 @@ export type CourseDoneLectures = Record<string, string>
 
 /** Week number -> the Lagos day key its last lecture was ticked. */
 export type CourseDoneWeeks = Record<number, string>
+
+// ---- Admin ----
+
+export type UserRole = 'student' | 'course_rep' | 'admin'
+
+export type AdminUser = {
+  id: string
+  name: string
+  email: string
+  avatar?: string
+  role: UserRole
+  schoolId: string
+  department: string
+  programme: string
+  /** Lagos day keys. */
+  joinedDay: string
+  lastActiveDay: string
+  streak: number
+  xp: number
+  /** Share of this week's lectures ticked, 0..1. */
+  weekPct: number
+  /** The invite link the account was created with. */
+  inviteToken: string | null
+}
+
+/** A sign-up link: /join/:token. Uses and status are derived, not stored. */
+export type InviteLink = {
+  token: string
+  label: string
+  schoolId: string
+  department: string
+  programme: string
+  /** Lagos day keys; null = never expires / not revoked. */
+  expiresDay: string | null
+  revokedDay: string | null
+  createdBy: string
+  createdDay: string
+}
+
+export type InviteStatus = 'active' | 'expired' | 'revoked'
+
+/** A school as the admin manages it (campus figures live elsewhere). */
+export type SchoolUnit = {
+  id: string
+  name: string
+  createdDay: string
+}
+
+/** A department: one class per semester; its name is how classes, users and invites refer to it. */
+export type DepartmentUnit = {
+  id: string
+  schoolId: string
+  name: string
+  /** The degree its students take, e.g. "BSc Artificial Intelligence". */
+  programme: string
+  createdDay: string
+}
+
+/**
+ * A class's study group ("Study group 3"). It is the student's team: ranks,
+ * team matches and the team card all use it. A class is one department's
+ * students this semester.
+ */
+export type StudyGroup = {
+  id: string
+  department: string
+  name: string
+  createdBy: string
+  createdDay: string
+}
+
+/** Class reps come from the user's role; managers are appointed per class. */
+export type ClassManager = {
+  department: string
+  userId: string
+  addedBy: string
+  addedDay: string
+}

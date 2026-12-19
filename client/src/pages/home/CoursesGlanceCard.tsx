@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
-import { courses } from '#/lib/sample-courses'
 import { cn } from '#/lib/cn'
 import { Card } from '#/components/ui/Card'
 import { ProgressRing } from '#/components/ui/ProgressRing'
@@ -20,7 +19,7 @@ export const CoursesGlanceCard = ({ summaries, currentWeek, className }: Courses
     <div className="flex items-center justify-between">
       <h2 className="text-[17px] font-semibold">Your courses</h2>
       <Link to="/courses" className="flex items-center gap-1 text-[13px] font-semibold">
-        All {courses.length} <ArrowRight size={14} />
+        All {summaries.length} <ArrowRight size={14} />
       </Link>
     </div>
     <ul className="mt-2">

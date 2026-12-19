@@ -1,5 +1,5 @@
 // The student's courses this semester (sample data until the LMS sync exists).
-import type { Course, CourseWeek, Lecture, LectureLinks } from '#/types/study'
+import type { Assessment, Course, CourseWeek, Lecture, LectureLinks } from '#/types/study'
 
 export const term = {
   name: 'Second semester',
@@ -8,8 +8,17 @@ export const term = {
   weeks: 12,
 }
 
-/** XP and coins for ticking one lecture done. */
+/** XP and coins for ticking one lecture (or assessment) done. */
 export const lectureReward = { xp: 20, coins: 2 }
+
+/** Miva's usual assessment slots: after week 4 and after week 9. */
+export const assessmentWeeks = [4, 9]
+
+/** Default assessment for a slot: "Assessment 1" after week 4, "Assessment 2" after week 9. */
+export const defaultAssessment = (week: number): Assessment | null => {
+  const n = assessmentWeeks.indexOf(week)
+  return n === -1 ? null : { title: `Assessment ${n + 1}`, url: null }
+}
 
 // Lectures are written as plain titles below; withMockLinks gives each one
 // sample LMS links. Items written out in full keep their own links.
@@ -218,22 +227,25 @@ const mockLinks = (n: number): LectureLinks & { kind: Lecture['kind'] } => ({
 let linkCounter = 0
 const withMockLinks = (course: RawCourse): Course => ({
   ...course,
-  weeks: course.weeks.map((week) => {
+  weeks: course.weeks.map((week, i) => {
+    const slot = defaultAssessment(i + 1)
+    const assessment = slot ? { ...slot, url: `${LMS}/quiz/view.php?id=${41_000 + (linkCounter += 1)}` } : null
     const lectures = week.lectures.map((lecture) =>
       typeof lecture === 'string' ? { title: lecture, ...mockLinks((linkCounter += 1)) } : lecture,
     )
-    return lectures.length > 0 ? { ...week, lectures } : { ...week, ...mockLinks((linkCounter += 1)), lectures }
+    return lectures.length > 0
+      ? { ...week, lectures, assessment }
+      : { ...week, ...mockLinks((linkCounter += 1)), lectures, assessment }
   }),
 })
 
 export const courses: Array<Course> = rawCourses.map(withMockLinks)
 
-export const courseById = (id: string) => courses.find((c) => c.id === id)
-
-export const totalUnits = courses.reduce((sum, c) => sum + c.units, 0)
-
 /** Key for one lecture in the done map: week 5, lecture 2 -> "5.2". */
 export const lectureKey = (week: number, lecture: number) => `${week}.${lecture}`
+
+/** Key for the assessment after a week in the done map: week 4 -> "4.test". */
+export const assessmentKey = (week: number) => `${week}.test`
 
 /**
  * Weeks fully done when the sample session starts, per course. Most are up to

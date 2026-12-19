@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Check, ChevronDown, ChevronRight, PartyPopper } from 'lucide-react'
 import { useState } from 'react'
 import type React from 'react'
-import { courses, lectureKey, term } from '#/lib/sample-courses'
+import { lectureKey, term } from '#/lib/sample-courses'
 import { cn } from '#/lib/cn'
 import { percent } from '#/lib/date'
 import { ProgressRing } from '#/components/ui/ProgressRing'
@@ -123,7 +123,7 @@ export const ThisWeekCard = ({ term: t, className }: ThisWeekCardProps) => {
   const [showDone, setShowDone] = useState(false)
   const { catchUp, due, done } = rowsFor(t.summaries, t.currentWeek)
   const allDone = due.length === 0
-  const weekPct = done.length / courses.length
+  const weekPct = t.summaries.length ? done.length / t.summaries.length : 0
 
   return (
     <section
@@ -142,7 +142,7 @@ export const ThisWeekCard = ({ term: t, className }: ThisWeekCardProps) => {
             <PartyPopper size={22} />
           ) : (
             <span className="text-[15px] font-bold">
-              {done.length}/{courses.length}
+              {done.length}/{t.summaries.length}
             </span>
           )}
         </ProgressRing>
