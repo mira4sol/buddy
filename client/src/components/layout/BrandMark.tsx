@@ -8,9 +8,7 @@ export const BrandMark = () => (
       <span className="block text-[15px] font-semibold leading-[18px]">
         Study app
       </span>
-      <span className="block text-[11px] leading-[14px] text-ink-2">
-        Working title · no name yet
-      </span>
+      <span className="block text-[11px] leading-[14px] text-ink-2">Quad</span>
     </span>
   </div>
 )
