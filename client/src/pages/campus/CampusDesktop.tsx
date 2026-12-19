@@ -1,49 +1,25 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, Bell, Building2, ChevronRight, Flame, Search, Zap } from 'lucide-react'
+import { ArrowRight, Building2, ChevronRight, Flame, Zap } from 'lucide-react'
 import { campus, avatars, img, me, schools, team, upNext } from '#/lib/sample-data'
 import { formatDay, formatTime, greeting, percent } from '#/lib/date'
 import { cn } from '#/lib/cn'
 import { useNow } from '#/hooks/useNow'
-import { useStudyStore } from '#/store/useStudyStore'
+import { useTerm } from '#/hooks/useTerm'
 import { DesktopPage } from '#/components/layout/DesktopPage'
 import { DesktopHeader } from '#/components/layout/DesktopHeader'
-import { ProfileAvatarLink } from '#/components/layout/ProfileAvatarLink'
+import { HeaderActions } from '#/components/layout/HeaderActions'
 import { AvatarStack } from '#/components/ui/AvatarStack'
 import { buttonClass } from '#/components/ui/Button'
 import { Card } from '#/components/ui/Card'
-import { CoinBalance } from '#/components/ui/CoinBalance'
 import { Eyebrow } from '#/components/ui/Eyebrow'
-import { IconButton } from '#/components/ui/IconButton'
 import { LiveDot } from '#/components/ui/LiveDot'
 import { Pill } from '#/components/ui/Pill'
 import { ProgressBar } from '#/components/ui/ProgressBar'
+import { StatCard } from '#/components/ui/StatCard'
 import { Tag } from '#/components/ui/Tag'
 import { MapLabel } from './MapLabel'
-import { StatCard } from './StatCard'
 import { desktopSpots } from './campusMapSpots'
 import { useCampusStats } from './useCampusStats'
-
-const HeaderActions = () => {
-  const coins = useStudyStore((s) => s.coins)
-  return (
-    <>
-      <label className="flex h-10 w-[323px] items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 text-ink-2">
-        <Search size={16} aria-hidden />
-        <span className="sr-only">Search</span>
-        <input
-          type="search"
-          placeholder="Search courses, people, notes"
-          className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-2"
-        />
-      </label>
-      <CoinBalance coins={coins} className="h-10 border border-line pl-3 pr-3.5 text-[14px] shadow-none" />
-      <IconButton label="Notifications" size={40} className="border border-line">
-        <Bell size={17} />
-      </IconButton>
-      <ProfileAvatarLink />
-    </>
-  )
-}
 
 const CampusMapCard = () => (
   <div className="relative h-[470px] overflow-hidden rounded-[24px] bg-white shadow-hero">
@@ -63,13 +39,14 @@ const CampusMapCard = () => (
 )
 
 const SideCards = () => {
+  const { current: streak } = useTerm().streak
   const { weekXp, rank, itemsLeft, upNextPct } = useCampusStats()
   return (
     <div className="grid gap-4 xl:h-[470px] xl:grid-rows-3">
       <div className="grid grid-cols-2 gap-4">
         <StatCard
           icon={Flame}
-          value={`${me.streakDays} days`}
+          value={`${streak} days`}
           caption="Streak. Read before midnight to keep it."
           className="gap-1.5 p-5"
           captionClassName="text-[12px] leading-4"

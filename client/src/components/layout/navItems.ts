@@ -1,28 +1,32 @@
-import { ChartColumn, BookOpen, Landmark, MessageSquareText, User } from 'lucide-react'
+import { BookOpen, ChartColumn, House, MessageSquareText, User } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-export type NavSection = 'campus' | 'library' | 'ranks' | 'feed' | 'me'
+export type NavSection = 'home' | 'courses' | 'ranks' | 'feed' | 'me'
 
 export type NavItem = {
   section: NavSection
   label: string
-  to: '/' | '/library' | '/ranks' | '/feed' | '/me'
+  to: '/' | '/courses' | '/ranks' | '/feed' | '/me'
   icon: LucideIcon
 }
 
 export const navItems: Array<NavItem> = [
-  { section: 'campus', label: 'Campus', to: '/', icon: Landmark },
-  { section: 'library', label: 'Library', to: '/library', icon: BookOpen },
+  { section: 'home', label: 'Home', to: '/', icon: House },
+  { section: 'courses', label: 'Courses', to: '/courses', icon: BookOpen },
   { section: 'ranks', label: 'Ranks', to: '/ranks', icon: ChartColumn },
   { section: 'feed', label: 'Feed', to: '/feed', icon: MessageSquareText },
   { section: 'me', label: 'Me', to: '/me', icon: User },
 ]
 
-/** Which tab a path belongs to: /school/ai is still Campus, /me/progress is Me. */
-export const sectionFor = (pathname: string): NavSection => {
-  if (pathname.startsWith('/library')) return 'library'
+/** Library, the campus map and schools have no tab: no item is highlighted there. */
+const UNTABBED = ['/library', '/campus', '/school']
+
+/** Which tab a path belongs to; null for screens without one. */
+export const sectionFor = (pathname: string): NavSection | null => {
+  if (UNTABBED.some((p) => pathname.startsWith(p))) return null
+  if (pathname.startsWith('/courses')) return 'courses'
   if (pathname.startsWith('/ranks')) return 'ranks'
   if (pathname.startsWith('/feed')) return 'feed'
   if (pathname.startsWith('/me')) return 'me'
-  return 'campus'
+  return 'home'
 }

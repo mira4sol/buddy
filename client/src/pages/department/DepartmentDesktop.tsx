@@ -12,7 +12,7 @@ export const DepartmentDesktop = () => (
     <BreadcrumbBar
       back="/school"
       crumbs={[
-        { label: 'Campus', to: '/' },
+        { label: 'Campus', to: '/campus' },
         { label: yourSchool.name, to: '/school' },
         { label: yourDepartment.name },
       ]}

@@ -26,7 +26,7 @@ import { roomTags } from './roomTags'
 import { useReadingRoom } from './useReadingRoom'
 
 const crumbs = [
-  { label: 'Campus', to: '/' as const },
+  { label: 'Campus', to: '/campus' as const },
   { label: yourSchool.name, to: '/school' as const },
   { label: yourDepartment.room },
 ]

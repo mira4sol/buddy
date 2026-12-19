@@ -18,6 +18,8 @@ type StudyState = {
   nudge: (rank: number) => boolean
   toggleReaction: (postId: number) => void
   addVoiceNote: (secs: number) => void
+  /** Adds (or with negative values, takes back) XP and coins. */
+  reward: (xp: number, coins: number) => void
 }
 
 export const useStudyStore = create<StudyState>()((set, get) => ({
@@ -46,6 +48,7 @@ export const useStudyStore = create<StudyState>()((set, get) => ({
   },
   toggleReaction: (postId) =>
     set((s) => ({ reacted: { ...s.reacted, [postId]: !s.reacted[postId] } })),
+  reward: (xp, coins) => set((s) => ({ xp: s.xp + xp, coins: s.coins + coins })),
   addVoiceNote: (secs) =>
     set((s) => ({
       voice: [

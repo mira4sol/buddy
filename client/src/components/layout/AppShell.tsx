@@ -2,6 +2,7 @@ import { Outlet, useRouterState } from '@tanstack/react-router'
 import { useIsDesktop } from '#/hooks/useIsDesktop'
 import { BottomNav } from './BottomNav'
 import { Sidebar } from './Sidebar'
+import { PdfViewerHost } from './PdfViewerHost'
 import { ToastHost } from './ToastHost'
 import { sectionFor } from './navItems'
 
@@ -13,7 +14,8 @@ export const AppShell = () => {
   const isDesktop = useIsDesktop()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const active = sectionFor(pathname)
-  const focusMode = active === 'library'
+  // The reading room is a full-screen focus mode with no sidebar.
+  const focusMode = pathname.startsWith('/library')
 
   if (isDesktop) {
     return (
@@ -23,6 +25,7 @@ export const AppShell = () => {
           <Outlet />
         </main>
         <ToastHost />
+        <PdfViewerHost />
       </div>
     )
   }
@@ -34,6 +37,7 @@ export const AppShell = () => {
       </main>
       <BottomNav active={active} />
       <ToastHost />
+      <PdfViewerHost />
     </div>
   )
 }
