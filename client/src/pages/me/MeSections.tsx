@@ -1,12 +1,14 @@
 import { Link } from '@tanstack/react-router'
-import { CalendarCheck, ChevronRight, Flame, Library, Pencil, ShieldCheck } from 'lucide-react'
+import { CalendarCheck, ChevronRight, Flame, Library, LogOut, Pencil, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '#/lib/cn'
 import { formatNumber } from '#/lib/date'
 import { plural } from '#/lib/labels'
 import { useMe, useMyStats } from '#/hooks/me/useMe'
+import { useSignOut } from '#/hooks/me/useSignOut'
 import { useTerm } from '#/hooks/study/useTerm'
 import { Avatar } from '#/components/ui/Avatar'
+import { Button } from '#/components/ui/Button'
 import { Card } from '#/components/ui/Card'
 import { Coin } from '#/components/ui/Coin'
 import { ProgressBar } from '#/components/ui/ProgressBar'
@@ -130,7 +132,7 @@ export const useProfileTiles = () => {
   const { streak, coins, weeksDone } = useMyStats()
   return [
     { id: 'streak', icon: <Flame size={20} fill="var(--color-hl)" />, value: plural(streak.current, 'day'), label: `Streak · best ${streak.best}` },
-    { id: 'coins', icon: <Coin className="size-5" />, value: formatNumber(coins), label: 'Coins' },
+    { id: 'coins', icon: <Coin className="size-5" />, value: formatNumber(coins), label: 'Coins · 1 per 10 XP' },
     { id: 'weeks', icon: <CalendarCheck size={20} />, value: formatNumber(weeksDone), label: 'Weeks finished' },
   ]
 }
@@ -146,6 +148,21 @@ export const StatTiles = () => (
     ))}
   </div>
 )
+
+export const SignOutCard = () => {
+  const signOut = useSignOut()
+  return (
+    <Button
+      variant="behind"
+      size="lg"
+      disabled={signOut.isPending}
+      onClick={() => signOut.mutate()}
+      className="w-full"
+    >
+      <LogOut size={16} /> {signOut.isPending ? 'Signing out…' : 'Sign out'}
+    </Button>
+  )
+}
 
 export const BadgesCard = () => {
   const { badges } = useMyStats()

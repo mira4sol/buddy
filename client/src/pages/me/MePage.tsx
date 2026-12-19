@@ -7,6 +7,7 @@ import {
   LevelCard,
   ProfileHeader,
   ProgressLinkCard,
+  SignOutCard,
   StarsLinkCard,
   StatTiles,
 } from './MeSections'
@@ -24,6 +25,7 @@ export const MePage = () => {
             <StarsLinkCard />
             <ProgressLinkCard />
             <StatTiles />
+            <SignOutCard />
           </div>
           <BadgesCard />
         </div>
@@ -39,6 +41,7 @@ export const MePage = () => {
       <StatTiles />
       <ConsoleLinkCards />
       <BadgesCard />
+      <SignOutCard />
     </MobileScreen>
   )
 }

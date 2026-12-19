@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Library, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, Library, ShieldCheck, UsersRound } from 'lucide-react'
 import { cn } from '#/lib/cn'
 import { formatNumber } from '#/lib/date'
 import { useMe, useMyStats } from '#/hooks/me/useMe'
@@ -84,7 +84,13 @@ const TeamCard = () => {
       </div>
       {team ? (
         <div className="mt-2 flex items-center gap-2">
-          <AvatarStack people={team.members} max={4} size={22} />
+          {team.members.length > 1 ? (
+            <AvatarStack people={team.members} max={4} size={22} />
+          ) : (
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-surface text-ink-2">
+              <UsersRound size={13} />
+            </span>
+          )}
           <span className="text-[11px] leading-[14px] text-ink-2">
             {team.readToday} of {team.members.length}
             <br />
