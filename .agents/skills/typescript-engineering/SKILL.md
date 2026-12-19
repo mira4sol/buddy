@@ -1,6 +1,6 @@
 ---
 name: typescript-engineering
-description: Production TypeScript rules for Quad (client and server) - arrow functions, strict typing, DRY, error handling, validation, async, modern non-deprecated APIs for Node, Express 5, zod 4, Drizzle, React 19 and TanStack Router, plus a list of don'ts. Read before writing or reviewing any TypeScript.
+description: Production TypeScript rules shared by Quad's client and server - arrow functions, strict typing, DRY, validation, error principles, async, modern non-deprecated JavaScript/Node and zod 4 APIs, naming, security, testing and don'ts. Read before writing or reviewing any TypeScript; then read client/ react-engineering or server/ express-engineering and database-engineering for stack-specific rules.
 ---
 
 # TypeScript engineering rules
@@ -58,15 +58,9 @@ Three similar blocks → extract a helper. But don't abstract for a single use: 
 
 ## 5. Errors
 
-- Services throw typed errors; one middleware maps them to status codes and `apiResponse(false, message)`:
-  ```ts
-  export class AppError extends Error {
-    constructor(message: string, readonly status = 500, readonly code = 'INTERNAL') { super(message) }
-  }
-  export class NotFoundError extends AppError { constructor(what: string) { super(`${what} not found`, 404, 'NOT_FOUND') } }
-  ```
+- Services throw typed errors; one middleware maps them to status codes and `apiResponse(false, message)`. The error classes and mapping are defined in `server/.agents/skills/express-engineering` (§5).
 - Expected cases get explicit statuses: 400 validation, 401 unauthenticated, 403 forbidden, 404 not found, 409 conflict (unique violation, seat full), 429 rate limited.
-- Express 5 passes rejected promises from async handlers to the error middleware. Don't wrap every handler in `try/catch` or `asyncHandler`; catch only where you add context or recover.
+- Catch only where you add context or recover; don't wrap every function in `try/catch`.
 - Never leak stack traces or SQL errors to clients. Log them server-side with context (route, userId, requestId).
 - Use `new Error(msg, { cause })` when re-throwing.
 
@@ -87,36 +81,7 @@ Three similar blocks → extract a helper. But don't abstract for a single use: 
 - Optional chaining `?.`, nullish `??` and `??=`; numeric separators (`60_000`).
 - Dates: store UTC, format/compute local with `Intl.DateTimeFormat(…, { timeZone: 'Africa/Lagos' })` or `@date-fns/tz`. No moment.js.
 
-**Express 5**
-- Async handlers are fine (errors propagate). `express.json()` / `express.urlencoded()` built in (no `body-parser`).
-- Route syntax is path-to-regexp v8: wildcards must be named (`/*splat`), optional segments use braces (`/users{/:id}`).
-- `req.query` is read-only: put parsed values in a new variable or `res.locals`, don't reassign.
-- Use `res.status(code).json(body)`; `res.json(body, status)`, `res.send(status)`, `req.param()` and `app.del()` are gone.
-
-**zod 4**
-- Top-level string formats: `z.email()`, `z.uuid()`, `z.url()`, `z.iso.datetime()`, `z.ipv4()` (not `z.string().email()` etc.).
-- `z.strictObject()` / `z.looseObject()` instead of `.strict()` / `.passthrough()`; `.extend()` or spread `.shape` instead of `.merge()`.
-- Custom messages with `{ error: '…' }` (not `message`). Format errors with `z.flattenError(err)` / `z.treeifyError(err)` (not `.flatten()` / `.format()`).
-- `z.enum([...])` for literal sets (works with `as const` arrays); no `z.nativeEnum`.
-
-**Drizzle**
-- `casing: 'snake_case'`, `$inferSelect` / `$inferInsert`, `db.transaction`, `sql` template for raw fragments, relational queries via `db.query.<table>`.
-- Index/constraint callback returns an **array**: `(t) => [index().on(t.userId)]`.
-
-**React 19**
-- Components are arrow functions taking a typed props object; no `React.FC`.
-- `ref` is a normal prop: no `forwardRef`. Context: render `<ThemeContext value={…}>` (not `.Provider`).
-- No `defaultProps` or `propTypes` on function components: use default parameters and TypeScript.
-- `createRoot` (never `ReactDOM.render`); `use()`, `useActionState`, `useOptimistic`, `useFormStatus` where they fit.
-- Keys are stable ids, never array indexes for dynamic lists.
-- Effects only for syncing with outside systems (sockets, media). Derive values during render instead of `useEffect` + `setState`.
-
-**TanStack Router / Query**
-- File routes via `createFileRoute`; validate search params with zod (`validateSearch`); typed `Link` / `useNavigate`, never string-built URLs.
-- TanStack Query v5 object syntax: `useQuery({ queryKey, queryFn })`; `isPending` (not `isLoading` for first load); `gcTime` (not `cacheTime`). Query keys come from one factory per module.
-
-**Tailwind 4**
-- Utility classes in JSX; design tokens as CSS variables in `styles.css` (`@theme`). No inline `style` for static styling, no one-off CSS files.
+**Stack-specific APIs** (Express 5, Drizzle, React 19, TanStack Router/Query, Tailwind 4) are covered in `client/.agents/skills/react-engineering`, `server/.agents/skills/express-engineering` and `server/.agents/skills/database-engineering`.
 
 ## 8. Naming and style
 
@@ -147,12 +112,11 @@ Three similar blocks → extract a helper. But don't abstract for a single use: 
 - ❌ `function` declarations, `this`, classes other than errors.
 - ❌ `any`, `@ts-ignore` (use `@ts-expect-error` with a reason, rarely), unchecked `as` casts, TS `enum`, `namespace`.
 - ❌ `var`, `arguments`, `==`, `substr`, `new Buffer()`, `url.parse`, `querystring`, `fs.exists`, `util.isArray`, callback-style `fs` (use `node:fs/promises`).
-- ❌ moment.js, `request`, `body-parser`, `express-async-handler`, lodash for things the language now does.
-- ❌ `React.FC`, `forwardRef`, `defaultProps`, `propTypes`, `ReactDOM.render`, `Context.Provider`, index keys, fetching in `useEffect` (use TanStack Query).
+- ❌ moment.js, `request`, lodash for things the language now does. (React-, Express- and database-specific don'ts are in their skills.)
 - ❌ zod 3 style: `z.string().email()`, `.merge()`, `.strict()`, `message:`, `.flatten()`, `z.nativeEnum`.
 - ❌ Queries outside services, business logic in controllers or components, `fetch` in components.
 - ❌ Storing values that can be derived; adding tables, columns, dependencies or abstractions "for later".
 - ❌ Swallowing errors (`catch {}`), generic 500s for expected cases, leaking internals in responses.
 - ❌ `await` in loops for independent work, floating promises, network calls without timeouts.
-- ❌ Copy-pasting a block a third time; editing generated files (`routeTree.gen.ts`, `drizzle/` migrations).
+- ❌ Copy-pasting a block a third time; editing generated files.
 - ❌ Changing unrelated files, configs or data in the same change.

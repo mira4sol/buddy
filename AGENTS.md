@@ -4,15 +4,22 @@ Quad (working title) is a gamified study tracker for Miva University students. S
 
 This file is the entry point for any coding agent. It holds only the rules that apply everywhere. Details live in the skills below; read the matching skill **before** starting a task, and don't repeat its content elsewhere.
 
-## Skills (`.agents/skills/`, also at `.claude/skills/`)
+## Skills
 
-| Skill | Read it when you... |
-| --- | --- |
-| `quad-overview` | need to know what the product does, the screens, modules and domain words |
-| `quad-architecture` | add or move files, create a module, wire routes, touch the client/server/shared layout |
-| `quad-system-design` | work on auth, realtime (Socket.IO), events, jobs, Redis, security or deployment |
-| `quad-database` | change the schema, write queries, add a migration, or decide what to store |
-| `typescript-engineering` | write any TypeScript (always: rules, modern APIs, DRY, don'ts) |
+Shared skills live in `.agents/skills/` (root). Team skills live next to the code in `client/.agents/skills/` and `server/.agents/skills/`. Each `.claude/skills` is a link to the `.agents/skills` beside it, so Claude Code, Cursor and Antigravity read the same files.
+
+| Skill | Where | Read it when you... |
+| --- | --- | --- |
+| `quad-overview` | root | need to know what the product does, the screens, modules and domain words |
+| `quad-architecture` | root | add or move files, create a module, wire routes, touch the client/server/shared layout |
+| `quad-system-design` | root | work on auth, realtime (Socket.IO), events, jobs, Redis keys, security or deployment |
+| `quad-database` | root | need the schema, decide what to store, or write the common progress queries |
+| `typescript-engineering` | root | write any TypeScript (always: rules, modern APIs, DRY, don'ts) |
+| `react-engineering` | client | write or review anything in `client/` (components, JSX, state, data, styling, a11y, tests) |
+| `express-engineering` | server | write or review routes, controllers, services, middleware, auth, sockets or jobs |
+| `database-engineering` | server | write a query, migration, transaction or Redis call |
+
+Claude Code loads `client/` and `server/` skills when it starts in that folder, or the first time it reads a file there (run `/add-dir client` or `/add-dir server` to load them sooner).
 
 ## Stack
 
