@@ -28,13 +28,15 @@ It is a **tracker**, not an LMS. Reading happens on Miva's LMS; Quad links to it
 
 ## The five screens
 
-1. **Campus (home):** greeting, isometric campus map with live counts per building, streak, weekly XP and rank, team card, next LMS item ("Up next"), "On campus now" counts by school.
+0. **Home (`/`):** one "This week" card (week N of 12, N of 8 done, then a checklist: missed weeks under "Catch up", this week's topics, done ones folded away); tick boxes, with Undo in the toast. Then the calendar (a week strip on mobile, the month in a sheet; studied days in ink, today in lime), streak, a line to Ranks, and a slim course list (desktop) or an "All courses" link (mobile).
+0b. **Courses (`/courses`):** semester summary and every course sorted behind → due → done, filterable (All / Behind / Due / Done). Each teaching week has a title and 0-3 lectures (a week with none is ticked as one item); a week is done when all its items are ticked. Each item may carry up to three links, shown only when present: Video or Interactive (`url`, LMS, new tab), LMS PDF (`pdf_url`, the LMS page, new tab) and View PDF (`pdf_file_url`, the .pdf itself in Quad's pop-up viewer). A course page (`/courses/:id`) lists the 12 weeks with a tick box per lecture (+20 XP, +2 coins per lecture, taken back when unticked). Home's checklist shows each course-week as a block (course tile, week title, lectures) under "Catch up" and "This week" pills.
+1. **Campus (`/campus`, no tab: reached from Library, School and Department links):** greeting, isometric campus map with live counts per building, streak, weekly XP and rank, team card, next LMS item ("Up next"), "On campus now" counts by school.
 2. **School:** header with live count and "Nth of 5 schools" board position; departments table (weekly progress %, who is here, Sit down / Visit); "Your courses this semester"; department board.
 3. **Reading room (table session, dark UI):** scene with labels, table roster (who, what they read, for how long, talking indicator), focus timer, "You are reading" bar with Open on LMS and Mark done +20 XP, walkie-talkie clips, push-to-talk (hold Space), Whisper.
 4. **Ranks:** LMS progress vs Reader stars tabs, period/scope filters, top-3 podium, ranked table with pinned "You" row and change arrows, reader-star tier card, "Needs a push" (Nudge / Read with), Team vs team.
 5. **Feed:** Everyone / My department / My team; composer (note, voice); win, voice-clip and note posts with reactions and replies; profile card (level, streak, coins, hours, badges); "Reading together now".
 
-Library and Me appear in the navigation but are not designed yet. Assume Library is a campus-wide reading room and Me is the profile page.
+Navigation tabs: Home, Courses, Ranks, Feed, Me. Library and Campus have no tab. Library and Me are not designed yet. Assume Library is a campus-wide reading room and Me is the profile page.
 
 ## Core loop
 

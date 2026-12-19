@@ -15,7 +15,7 @@ quad/
 │   ├── .agents/skills/        # frontend-only skills (react-engineering); .claude/skills links here
 │   └── src/
 │       ├── routes/            # TanStack file routes ONLY: thin, render a page; routeTree.gen.ts is generated
-│       ├── pages/             # one folder per screen (campus/, school/, department/, library/, ranks/, stars/, feed/, me/): <Screen>Page picks <Screen>Desktop or <Screen>Mobile; screen-only parts live beside them
+│       ├── pages/             # one folder per screen (home/, courses/, course/, campus/, school/, department/, library/, ranks/, stars/, feed/, me/): <Screen>Page picks <Screen>Desktop or <Screen>Mobile; screen-only parts live beside them
 │       ├── components/        # shared UI: ui/ = base elements (Button, Card, Avatar, AvatarStack, ProgressBar, ProgressRing, Pill, Tag, Eyebrow, Stars …); layout/ = AppShell, Sidebar, BottomNav, ToastHost
 │       ├── contexts/          # AuthContext, SocketContext
 │       ├── services/          # API calls per module: lms.service.ts, ranks.service.ts …

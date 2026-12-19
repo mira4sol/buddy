@@ -7,12 +7,11 @@ import { Avatar } from '#/components/ui/Avatar'
 import { AvatarStack } from '#/components/ui/AvatarStack'
 import { Eyebrow } from '#/components/ui/Eyebrow'
 import { Tag } from '#/components/ui/Tag'
-import { Pill } from '#/components/ui/Pill'
 import { BrandMark } from './BrandMark'
 import { navItems } from './navItems'
 import type { NavSection } from './navItems'
 
-type SidebarProps = { active: NavSection }
+type SidebarProps = { active: NavSection | null }
 
 export const Sidebar = ({ active }: SidebarProps) => {
   const xp = useStudyStore((s) => s.xp)
@@ -34,11 +33,6 @@ export const Sidebar = ({ active }: SidebarProps) => {
             >
               <Icon size={18} strokeWidth={isActive ? 2.2 : 1.8} />
               <span className="flex-1">{label}</span>
-              {section === 'library' && (
-                <Pill dot className="gap-1 px-2 py-0.5 text-[11px]">
-                  {campus.libraryReading} live
-                </Pill>
-              )}
               {section === 'feed' && <Tag>{campus.feedNew} new</Tag>}
             </Link>
           )

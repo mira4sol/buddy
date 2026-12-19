@@ -8,7 +8,7 @@ import { DepartmentsTable } from './DepartmentsTable'
 
 export const SchoolDesktop = () => (
   <DesktopPage className="gap-0">
-    <BreadcrumbBar back="/" crumbs={[{ label: 'Campus', to: '/' }, { label: yourSchool.name }]} />
+    <BreadcrumbBar back="/campus" crumbs={[{ label: 'Campus', to: '/campus' }, { label: yourSchool.name }]} />
 
     <div className="relative mt-4 h-[232px] overflow-hidden rounded-[24px]">
       <img src={img('school.jpg')} alt="" className="absolute inset-0 size-full object-cover object-[center_22%]" />

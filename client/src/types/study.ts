@@ -131,4 +131,56 @@ export type ReadingTable = {
 
 export type RanksBoard = 'lms' | 'stars'
 
-export type Toast = { title: string; sub?: string; badge?: string }
+export type Toast = {
+  title: string
+  sub?: string
+  badge?: string
+  /** One button on the toast, e.g. Undo. Pressing it also closes the toast. */
+  action?: { label: string; onClick: () => void }
+}
+
+export type Course = {
+  id: string
+  code: string
+  title: string
+  units: number
+  kind: 'CORE' | 'ELECTIVE'
+  /** One entry per teaching week, week 1 first. */
+  weeks: Array<CourseWeek>
+}
+
+/** How the LMS teaches an item; decides the icon on its main link. */
+export type LectureKind = 'video_lecture' | 'interactive_learning'
+
+/**
+ * Optional LMS links on a lecture (or on a week that has no lectures).
+ * Field names match the LMS sync payload.
+ */
+export type LectureLinks = {
+  /** The lecture itself on the LMS (video or interactive page). */
+  url?: string | null
+  /** The LMS page that shows the PDF. */
+  pdf_url?: string | null
+  /** The .pdf file itself, shown in a pop-up on Quad. */
+  pdf_file_url?: string | null
+}
+
+export type Lecture = LectureLinks & {
+  title: string
+  kind: LectureKind
+}
+
+export type CourseWeek = LectureLinks & {
+  /** The week's theme, e.g. "Capacitors". */
+  title: string
+  /** Kind of the week's own link, when it has no lectures. */
+  kind?: LectureKind
+  /** Its lectures, in order; empty when the week is just a title (and links). */
+  lectures: Array<Lecture>
+}
+
+/** Lecture key ("5.2" = week 5, lecture 2) -> the Lagos day key it was ticked. */
+export type CourseDoneLectures = Record<string, string>
+
+/** Week number -> the Lagos day key its last lecture was ticked. */
+export type CourseDoneWeeks = Record<number, string>

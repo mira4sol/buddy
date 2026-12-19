@@ -10,8 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CampusRouteImport } from './routes/campus'
 import { Route as FeedRouteImport } from './routes/feed'
 import { Route as LibraryRouteImport } from './routes/library'
+import { Route as CoursesIndexRouteImport } from './routes/courses.index'
+import { Route as CoursesCourseIdRouteImport } from './routes/courses.$courseId'
 import { Route as MeIndexRouteImport } from './routes/me.index'
 import { Route as MeProgressRouteImport } from './routes/me.progress'
 import { Route as RanksIndexRouteImport } from './routes/ranks.index'
@@ -24,6 +27,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CampusRoute = CampusRouteImport.update({
+  id: '/campus',
+  path: '/campus',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FeedRoute = FeedRouteImport.update({
   id: '/feed',
   path: '/feed',
@@ -32,6 +40,16 @@ const FeedRoute = FeedRouteImport.update({
 const LibraryRoute = LibraryRouteImport.update({
   id: '/library',
   path: '/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoursesIndexRoute = CoursesIndexRouteImport.update({
+  id: '/courses/',
+  path: '/courses/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoursesCourseIdRoute = CoursesCourseIdRouteImport.update({
+  id: '/courses/$courseId',
+  path: '/courses/$courseId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MeIndexRoute = MeIndexRouteImport.update({
@@ -67,22 +85,28 @@ const SchoolAiRoute = SchoolAiRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/campus': typeof CampusRoute
   '/feed': typeof FeedRoute
   '/library': typeof LibraryRoute
+  '/courses/$courseId': typeof CoursesCourseIdRoute
   '/me/progress': typeof MeProgressRoute
   '/ranks/stars': typeof RanksStarsRoute
   '/school/ai': typeof SchoolAiRoute
+  '/courses/': typeof CoursesIndexRoute
   '/me/': typeof MeIndexRoute
   '/ranks/': typeof RanksIndexRoute
   '/school/': typeof SchoolIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/campus': typeof CampusRoute
   '/feed': typeof FeedRoute
   '/library': typeof LibraryRoute
+  '/courses/$courseId': typeof CoursesCourseIdRoute
   '/me/progress': typeof MeProgressRoute
   '/ranks/stars': typeof RanksStarsRoute
   '/school/ai': typeof SchoolAiRoute
+  '/courses': typeof CoursesIndexRoute
   '/me': typeof MeIndexRoute
   '/ranks': typeof RanksIndexRoute
   '/school': typeof SchoolIndexRoute
@@ -90,11 +114,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/campus': typeof CampusRoute
   '/feed': typeof FeedRoute
   '/library': typeof LibraryRoute
+  '/courses/$courseId': typeof CoursesCourseIdRoute
   '/me/progress': typeof MeProgressRoute
   '/ranks/stars': typeof RanksStarsRoute
   '/school/ai': typeof SchoolAiRoute
+  '/courses/': typeof CoursesIndexRoute
   '/me/': typeof MeIndexRoute
   '/ranks/': typeof RanksIndexRoute
   '/school/': typeof SchoolIndexRoute
@@ -103,33 +130,42 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/campus'
     | '/feed'
     | '/library'
+    | '/courses/$courseId'
     | '/me/progress'
     | '/ranks/stars'
     | '/school/ai'
+    | '/courses/'
     | '/me/'
     | '/ranks/'
     | '/school/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/campus'
     | '/feed'
     | '/library'
+    | '/courses/$courseId'
     | '/me/progress'
     | '/ranks/stars'
     | '/school/ai'
+    | '/courses'
     | '/me'
     | '/ranks'
     | '/school'
   id:
     | '__root__'
     | '/'
+    | '/campus'
     | '/feed'
     | '/library'
+    | '/courses/$courseId'
     | '/me/progress'
     | '/ranks/stars'
     | '/school/ai'
+    | '/courses/'
     | '/me/'
     | '/ranks/'
     | '/school/'
@@ -137,11 +173,14 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CampusRoute: typeof CampusRoute
   FeedRoute: typeof FeedRoute
   LibraryRoute: typeof LibraryRoute
+  CoursesCourseIdRoute: typeof CoursesCourseIdRoute
   MeProgressRoute: typeof MeProgressRoute
   RanksStarsRoute: typeof RanksStarsRoute
   SchoolAiRoute: typeof SchoolAiRoute
+  CoursesIndexRoute: typeof CoursesIndexRoute
   MeIndexRoute: typeof MeIndexRoute
   RanksIndexRoute: typeof RanksIndexRoute
   SchoolIndexRoute: typeof SchoolIndexRoute
@@ -156,6 +195,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/campus': {
+      id: '/campus'
+      path: '/campus'
+      fullPath: '/campus'
+      preLoaderRoute: typeof CampusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/feed': {
       id: '/feed'
       path: '/feed'
@@ -168,6 +214,20 @@ declare module '@tanstack/react-router' {
       path: '/library'
       fullPath: '/library'
       preLoaderRoute: typeof LibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/courses/': {
+      id: '/courses/'
+      path: '/courses'
+      fullPath: '/courses/'
+      preLoaderRoute: typeof CoursesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/courses/$courseId': {
+      id: '/courses/$courseId'
+      path: '/courses/$courseId'
+      fullPath: '/courses/$courseId'
+      preLoaderRoute: typeof CoursesCourseIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/me/': {
@@ -217,11 +277,14 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CampusRoute: CampusRoute,
   FeedRoute: FeedRoute,
   LibraryRoute: LibraryRoute,
+  CoursesCourseIdRoute: CoursesCourseIdRoute,
   MeProgressRoute: MeProgressRoute,
   RanksStarsRoute: RanksStarsRoute,
   SchoolAiRoute: SchoolAiRoute,
+  CoursesIndexRoute: CoursesIndexRoute,
   MeIndexRoute: MeIndexRoute,
   RanksIndexRoute: RanksIndexRoute,
   SchoolIndexRoute: SchoolIndexRoute,

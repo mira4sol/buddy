@@ -18,7 +18,7 @@ export const SchoolMobile = () => {
         <img src={img('school.jpg')} alt="" className="absolute inset-0 size-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-ink/80" />
         <Link
-          to="/"
+          to="/campus"
           aria-label="Back to campus"
           className="absolute left-5 top-[calc(env(safe-area-inset-top)+24px)] flex size-[38px] items-center justify-center rounded-full bg-ink/45 text-white backdrop-blur"
         >

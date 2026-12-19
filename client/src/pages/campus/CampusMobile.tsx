@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, ChevronRight, Flame, Zap } from 'lucide-react'
-import { avatars, img, me, team, upNext } from '#/lib/sample-data'
+import { avatars, img, team, upNext } from '#/lib/sample-data'
 import { formatDay, percent } from '#/lib/date'
 import { useNow } from '#/hooks/useNow'
+import { useTerm } from '#/hooks/useTerm'
 import { useStudyStore } from '#/store/useStudyStore'
 import { MobileScreen } from '#/components/layout/MobileScreen'
 import { ProfileAvatarLink } from '#/components/layout/ProfileAvatarLink'
@@ -15,7 +16,7 @@ import { PageTitle } from '#/components/ui/PageTitle'
 import { Pill } from '#/components/ui/Pill'
 import { ProgressBar } from '#/components/ui/ProgressBar'
 import { MapLabel } from './MapLabel'
-import { StatCard } from './StatCard'
+import { StatCard } from '#/components/ui/StatCard'
 import { mobileSpots } from './campusMapSpots'
 import { useCampusStats } from './useCampusStats'
 
@@ -23,6 +24,7 @@ export const CampusMobile = () => {
   const now = useNow()
   const coins = useStudyStore((s) => s.coins)
   const { weekXp, rank, itemsLeft, upNextPct } = useCampusStats()
+  const { current: streak } = useTerm().streak
   return (
     <MobileScreen>
       <div className="flex items-end justify-between">
@@ -47,7 +49,7 @@ export const CampusMobile = () => {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <StatCard icon={Flame} value={`${me.streakDays} days`} caption="Streak. Read before midnight to keep it." />
+        <StatCard icon={Flame} value={`${streak} days`} caption="Streak. Read before midnight to keep it." />
         <StatCard icon={Zap} value={`+${weekXp} XP`} caption={`#${rank} at Miva this week, up 3 places`} />
       </div>
 

@@ -10,7 +10,7 @@ const RootComponent = () => (
   <>
     <AppShell />
     <TanStackDevtools
-      config={{ position: 'bottom-right' }}
+      config={{ position: 'bottom-right', hideUntilHover: true }}
       plugins={[{ name: 'TanStack Router', render: <TanStackRouterDevtoolsPanel /> }]}
     />
   </>
@@ -19,9 +19,9 @@ const RootComponent = () => (
 const NotFound = () => (
   <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-3 p-8 text-center">
     <h1 className="text-[28px] font-bold tracking-[-0.6px]">Nothing here</h1>
-    <p className="text-[15px] text-ink-2">This part of campus doesn’t exist yet.</p>
+    <p className="text-[15px] text-ink-2">This page doesn’t exist yet.</p>
     <Link to="/" className={buttonClass()}>
-      Back to campus
+      Back home
     </Link>
   </div>
 )

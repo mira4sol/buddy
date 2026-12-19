@@ -3,7 +3,7 @@ import { cn } from '#/lib/cn'
 import { navItems } from './navItems'
 import type { NavSection } from './navItems'
 
-type BottomNavProps = { active: NavSection }
+type BottomNavProps = { active: NavSection | null }
 
 export const BottomNav = ({ active }: BottomNavProps) => (
   <nav
