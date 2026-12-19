@@ -20,6 +20,22 @@ import type { Member, StudyGroup } from '#/types/api'
 
 const SHOWN = 5
 
+const WhatsAppLink = ({ name, whatsapp }: { name: string; whatsapp: string | null }) =>
+  whatsapp ? (
+    <a
+      href={`https://wa.me/${whatsapp.replace(/^\+/, '')}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Message ${name} on WhatsApp`}
+      title={`Message ${name} on WhatsApp`}
+      className="inline-flex shrink-0 items-center justify-center rounded-md p-0.5 text-[#25D366] transition hover:bg-[#25D366]/10"
+    >
+      <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden>
+        <path d="M12.031 2C6.508 2 2.016 6.492 2.016 12.015c0 1.766.462 3.49 1.34 5.012L2 22l5.107-1.339a9.98 9.98 0 0 0 4.924 1.298h.004c5.522 0 10.015-4.492 10.015-10.016A9.953 9.953 0 0 0 19.12 4.93 9.946 9.946 0 0 0 12.031 2Zm5.847 14.234c-.248.698-1.445 1.334-1.999 1.416-.513.076-1.163.108-1.878-.118-.434-.138-.99-.322-1.703-.63-2.997-1.294-4.954-4.316-5.104-4.516-.149-.2-1.219-1.622-1.219-3.094 0-1.472.771-2.196 1.045-2.495.274-.3.597-.374.796-.374.199 0 .398.002.573.01.184.01.43-.07.673.514.249.599.846 2.071.92 2.221.075.15.125.324.025.524-.1.199-.15.324-.299.499-.15.174-.315.39-.449.524-.15.149-.306.311-.131.611.174.3.775 1.279 1.664 2.071 1.143 1.019 2.106 1.335 2.405 1.485.299.15.473.125.647-.075.174-.199.747-.872.946-1.172.199-.299.398-.249.672-.15.274.1 1.743.822 2.042.972.299.15.498.224.573.349.074.125.074.723-.174 1.421Z" />
+      </svg>
+    </a>
+  ) : null
+
 type GroupCardProps = { classId: string; group: StudyGroup; members: Array<Member> }
 
 const GroupCard = ({ classId, group, members }: GroupCardProps) => {
@@ -94,8 +110,11 @@ const GroupCard = ({ classId, group, members }: GroupCardProps) => {
           <ul className="flex flex-col divide-y divide-line">
             {shown.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-2 py-1.5 text-[13px]">
-                <span className="truncate">{m.name}</span>
-                {m.role === 'student' ? null : <span className="text-[11px] font-semibold text-ink-2">{roleLabel[m.role]}</span>}
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <WhatsAppLink name={m.name} whatsapp={m.whatsapp} />
+                  <span className="truncate">{m.name}</span>
+                </span>
+                {m.role === 'student' ? null : <span className="shrink-0 text-[11px] font-semibold text-ink-2">{roleLabel[m.role]}</span>}
               </li>
             ))}
           </ul>
@@ -171,6 +190,7 @@ export const ClassGroupsPage = () => {
             {ungrouped.map((m) => (
               <li key={m.id} className="flex items-center gap-2 rounded-full bg-paper py-1 pl-1 pr-3 text-[13px]">
                 <Avatar name={m.name} src={m.avatar} size={24} />
+                <WhatsAppLink name={m.name} whatsapp={m.whatsapp} />
                 {m.name}
               </li>
             ))}
