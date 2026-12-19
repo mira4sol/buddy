@@ -333,6 +333,7 @@ export type AdminUser = Face & {
   groupId: string | null
   groupName: string | null
   joinedDay: string
+  joinedAt: string
   lastActiveDay: string | null
   xp: number
   /** Share of this teaching week's lectures ticked, 0..1. */
@@ -350,6 +351,6 @@ export type AdminOverview = {
   daily: Array<{ day: string; students: number }>
   signups: Array<{ from: string; to: string; users: number }>
   schools: Array<{ id: string; name: string; students: number; active: number; weekPct: number }>
-  recent: Array<Face & { id: string; department: string | null; school: string | null; joinedDay: string }>
+  recent: Array<Face & { id: string; department: string | null; school: string | null; joinedDay: string; joinedAt: string }>
   liveInvites: Array<InviteLink>
 }

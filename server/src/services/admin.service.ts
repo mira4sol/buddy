@@ -277,7 +277,7 @@ type UserRow = {
   id: string; name: string; email: string; avatar: string | null; whatsapp: string | null; isAdmin: boolean
   role: ClassRole | null; classId: string | null; className: string | null; department: string | null
   schoolId: string | null; school: string | null; groupId: string | null; groupName: string | null
-  joinedDay: string; lastActiveDay: string | null; xp: number; weekPct: number; days: Array<string>
+  joinedDay: string; joinedAt: string; lastActiveDay: string | null; xp: number; weekPct: number; days: Array<string>
 }
 
 /** Every account with its class, XP, streak and how much of this teaching week is ticked. */
@@ -313,6 +313,7 @@ export const listUsers = async () => {
            m.role, c.id as "classId", c.name as "className", d.name as department, s.id as "schoolId", s.name as school,
            g.id as "groupId", g.name as "groupName",
            (u.created_at at time zone 'Africa/Lagos')::date::text as "joinedDay",
+           to_char(u.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as "joinedAt",
            xp.last_active::text as "lastActiveDay",
            coalesce(xp.total, 0)::int as xp,
            coalesce(wd.items::float / nullif(wt.items, 0), 0)::float as "weekPct",
@@ -374,9 +375,17 @@ export const getOverview = async () => {
       })
       .sort((a, b) => b.students - a.students),
     recent: [...people]
-      .sort((a, b) => b.joinedDay.localeCompare(a.joinedDay))
+      .sort((a, b) => b.joinedAt.localeCompare(a.joinedAt))
       .slice(0, 6)
-      .map(({ id, name, avatar, department, school, joinedDay }) => ({ id, name, avatar, department, school, joinedDay })),
+      .map(({ id, name, avatar, department, school, joinedDay, joinedAt }) => ({
+        id,
+        name,
+        avatar,
+        department,
+        school,
+        joinedDay,
+        joinedAt,
+      })),
     liveInvites: invites.filter((i) => i.status === 'active').sort((a, b) => b.uses - a.uses),
   }
 }

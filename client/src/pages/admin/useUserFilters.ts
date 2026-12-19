@@ -16,7 +16,7 @@ export const isInactive = (u: AdminUser, today: string) => !u.lastActiveDay || d
 const sorters: Record<UserSort, (a: AdminUser, b: AdminUser) => number> = {
   recent: (a, b) => (b.lastActiveDay ?? '').localeCompare(a.lastActiveDay ?? '') || a.name.localeCompare(b.name),
   name: (a, b) => a.name.localeCompare(b.name),
-  joined: (a, b) => b.joinedDay.localeCompare(a.joinedDay),
+  joined: (a, b) => b.joinedAt.localeCompare(a.joinedAt) || b.joinedDay.localeCompare(a.joinedDay),
   xp: (a, b) => b.xp - a.xp,
 }
 

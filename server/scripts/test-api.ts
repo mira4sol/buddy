@@ -488,6 +488,12 @@ const tests = async ({ sql, issue, makeAdmin, adminInviteToken }: Kit) => {
   check('db:admin makes an admin at once', (await boss.get('/me')).data.isAdmin === true)
   const overview = (await boss.get('/admin/overview')).data
   check('overview', overview.users === 5 && overview.activeToday === 5 && overview.daily.length === 14 && overview.daily[13].students === 5 && overview.signups.at(-1).users === 5, overview)
+  check(
+    'recent sign-ups are ordered newest first (last-in at the top)',
+    overview.recent[0].name === 'App Admin' &&
+      overview.recent.every((u: Json, i: number) => i === 0 || overview.recent[i - 1].joinedAt >= u.joinedAt),
+    overview.recent
+  )
   const people = (await boss.get('/admin/users')).data
   check('users, with XP and last active day', people.length === 5 && people.find((u: Json) => u.id === adaMe.id).xp > 900 && people.every((u: Json) => u.lastActiveDay))
   const allInvites = await boss.get('/admin/invites')
