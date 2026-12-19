@@ -2,14 +2,33 @@ import { Button } from '#/components/ui/Button'
 import { useMe } from '#/hooks/me/useMe'
 import { useSignOut } from '#/hooks/me/useSignOut'
 import { useIsDesktop } from '#/hooks/useIsDesktop'
-import { useToastStore } from '#/store/useToastStore'
+import { useToday } from '#/hooks/useToday'
 import { Outlet, useRouterState } from '@tanstack/react-router'
-import { useEffect } from 'react'
+import { useState } from 'react'
 import { BottomNav } from './BottomNav'
+import { DailyCheckInModal } from './DailyCheckInModal'
 import { MessageScreen } from './MessageScreen'
 import { PdfViewerHost } from './PdfViewerHost'
 import { Sidebar } from './Sidebar'
 import { navFor } from './navItems'
+
+const checkInKey = (userId: string, today: string) => `buddy:checkin:${userId}:${today}`
+
+const wasDismissed = (userId: string, today: string) => {
+  try {
+    return sessionStorage.getItem(checkInKey(userId, today)) === '1'
+  } catch {
+    return false
+  }
+}
+
+const markDismissed = (userId: string, today: string) => {
+  try {
+    sessionStorage.setItem(checkInKey(userId, today), '1')
+  } catch {
+    // Ignore storage errors in private browsing.
+  }
+}
 
 /** Accounts outside a class, and classes without a semester, have nothing to read yet. */
 const NothingYet = ({ hasClass }: { hasClass: boolean }) => {
@@ -38,18 +57,22 @@ const NothingYet = ({ hasClass }: { hasClass: boolean }) => {
 export const AppShell = () => {
   const isDesktop = useIsDesktop()
   const me = useMe()
-  const show = useToastStore((s) => s.show)
+  const today = useToday()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const { mode, items, active } = navFor(pathname)
+  const [celebration, setCelebration] = useState<{ day: string; xp: number; dismissed: boolean } | null>(() =>
+    me.dailyXp > 0 && !wasDismissed(me.id, today) ? { day: today, xp: me.dailyXp, dismissed: false } : null,
+  )
 
-  useEffect(() => {
-    if (me.dailyXp > 0)
-      show({
-        badge: `+${me.dailyXp}`,
-        title: 'Welcome back',
-        sub: `+${me.dailyXp} XP for opening Buddy today`,
-      })
-  }, [me.dailyXp, show])
+  // Handles long-lived tabs crossing midnight into a new Lagos day.
+  if (me.dailyXp > 0 && celebration?.day !== today && !wasDismissed(me.id, today)) {
+    setCelebration({ day: today, xp: me.dailyXp, dismissed: false })
+  }
+
+  const handleDismissCelebration = () => {
+    markDismissed(me.id, today)
+    setCelebration((prev) => (prev ? { ...prev, dismissed: true } : null))
+  }
 
   const page =
     mode === 'student' && !me.class?.term ? (
@@ -63,6 +86,13 @@ export const AppShell = () => {
       <main className="min-w-0 flex-1">{page}</main>
       {isDesktop ? null : <BottomNav items={items} active={active} />}
       <PdfViewerHost />
+      {celebration && !celebration.dismissed ? (
+        <DailyCheckInModal
+          xp={celebration.xp}
+          hasClass={me.class !== null}
+          onClose={handleDismissCelebration}
+        />
+      ) : null}
     </div>
   )
 }
