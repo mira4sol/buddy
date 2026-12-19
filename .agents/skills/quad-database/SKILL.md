@@ -1,11 +1,11 @@
 ---
 name: quad-database
-description: Quad's PostgreSQL schema (23 tables), what is derived instead of stored, Drizzle conventions, migrations and common queries (current week, course progress). Read before changing server/src/db/schema.ts, writing queries, or adding any column or table.
+description: Quad's PostgreSQL schema (23 tables), what is derived instead of stored, and common queries (current week, course progress). Read before changing server/src/db/schema.ts, writing queries, or adding any column or table.
 ---
 
 # Quad: database design
 
-The SQL below is the **reference design**. The source of truth in code is `server/src/db/schema.ts` (Drizzle); keep both in step. Migrations are generated with `pnpm db:generate` into `server/drizzle/` and applied with `pnpm db:migrate`. Never hand-edit generated migrations.
+The SQL below is the **reference design**. The source of truth in code is `server/src/db/schema.ts` (Drizzle); keep both in step. Migration workflow: see `database-engineering`.
 
 ## Principles
 
@@ -290,26 +290,9 @@ create table notifications (                       -- nudges, read-with invites,
 create index notifications_user_idx on notifications (user_id, created_at desc);
 ```
 
-## Drizzle conventions
+## How to work with it
 
-- Pass `casing: 'snake_case'` to both `drizzle()` in `db/index.ts` and `defineConfig` in `drizzle.config.ts`, so TS fields are camelCase and columns snake_case without naming each column twice.
-- Define enums once with `pgEnum` and reuse them; derive TS unions from them (`(typeof userRole.enumValues)[number]`).
-- Row types come from the schema: `type User = typeof users.$inferSelect`, `type NewUser = typeof users.$inferInsert`. Never hand-write a duplicate interface.
-- Multi-step writes use `db.transaction(async (tx) => { … })`; pass `tx` down, don't mix `db` and `tx` in one transaction.
-- Use the query builder or `sql\`\`` template; never build SQL strings by concatenation.
-- Cursor pagination on `(created_at, id)`; never `OFFSET` for feeds.
-
-```ts
-export const lmsProgress = pgTable(
-  'lms_progress',
-  {
-    userId: uuid().notNull().references(() => users.id, { onDelete: 'cascade' }),
-    itemId: uuid().notNull().references(() => courseWeeks.id, { onDelete: 'cascade' }),
-    completedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [primaryKey({ columns: [t.userId, t.itemId] }), index().on(t.userId, t.completedAt)],
-)
-```
+Drizzle schema rules, migrations workflow, transactions, pagination, indexes and Redis usage are in `server/.agents/skills/database-engineering`.
 
 ## Common queries
 
