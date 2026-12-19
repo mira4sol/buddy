@@ -1,8 +1,9 @@
 import { DesktopHeader } from '#/components/layout/DesktopHeader'
 import { DesktopPage } from '#/components/layout/DesktopPage'
 import { HeaderActions } from '#/components/layout/HeaderActions'
+import { termName } from '#/lib/labels'
 import { SegmentedControl } from '#/components/ui/SegmentedControl'
-import { useTerm } from '#/hooks/useTerm'
+import { useTerm } from '#/hooks/study/useTerm'
 import { CourseCollection } from './CourseCollection'
 import { SemesterSummaryCard } from './SemesterSummaryCard'
 import { useCourseFilter } from './useCourseFilter'
@@ -12,7 +13,7 @@ export const CoursesDesktop = () => {
   const { filter, setFilter, options, visible } = useCourseFilter(term.summaries)
   return (
     <DesktopPage>
-      <DesktopHeader eyebrow="This semester" title="Courses" actions={<HeaderActions />} />
+      <DesktopHeader eyebrow={termName(term)} title="Courses" actions={<HeaderActions />} />
       <SemesterSummaryCard term={term} />
       <div className="mb-4 mt-8 flex items-center justify-between gap-4">
         <h2 className="text-[20px] font-semibold">Your courses</h2>

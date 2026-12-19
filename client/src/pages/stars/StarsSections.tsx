@@ -1,36 +1,46 @@
-import { Moon } from 'lucide-react'
-import { starFactors, starLevels, yourStars } from '#/lib/sample-data'
+import { BookOpenText } from 'lucide-react'
+import { useMyStats } from '#/hooks/me/useMe'
 import { cn } from '#/lib/cn'
+import { plural } from '#/lib/labels'
 import { Card } from '#/components/ui/Card'
 import { Eyebrow } from '#/components/ui/Eyebrow'
 import { Pill } from '#/components/ui/Pill'
 import { ProgressBar } from '#/components/ui/ProgressBar'
 import { Stars } from '#/components/ui/Stars'
+import type { ReaderStars } from '#/types/api'
 
-export const StarsHeroCard = () => (
+const starLevels = ['Fresher', 'Reader', 'Scholar', 'Bookworm', 'Legend']
+
+/** "Level 2 of 5 · 12 points to Scholar" */
+export const starsLine = ({ level, next, pointsToNext }: ReaderStars) =>
+  next ? `Level ${level} of 5 · ${plural(pointsToNext, 'point')} to ${next}` : 'Top level reached'
+
+const HeroCard = ({ stars }: { stars: ReaderStars }) => (
   <div className="flex flex-col gap-3 rounded-[26px] bg-ink p-5 shadow-dark-card">
-    <Stars n={yourStars.level} size={28} on="var(--color-hl)" off="var(--color-star-off-dark)" />
+    <Stars n={stars.level} size={28} on="var(--color-hl)" off="var(--color-star-off-dark)" />
     <div>
-      <div className="text-[28px] font-bold tracking-[-0.6px] text-white">{yourStars.title}</div>
+      <div className="text-[28px] font-bold tracking-[-0.6px] text-white">{stars.title}</div>
       <div className="text-[13px] text-white/70">
-        Level {yourStars.level} of 5 · {yourStars.pointsToNext} points to {yourStars.next}
+        {starsLine(stars)}
       </div>
     </div>
-    <ProgressBar pct={yourStars.pct} height={8} trackClassName="bg-track-dark" fillClassName="bg-hl" label="Stars progress" />
+    <ProgressBar pct={stars.pct} height={8} trackClassName="bg-track-dark" fillClassName="bg-hl" label="Stars progress" />
     <div className="flex items-center gap-2.5">
       <Pill>
-        <Moon size={13} /> {yourStars.type}
+        <BookOpenText size={13} /> {stars.type}
       </Pill>
-      <span className="text-[12px] text-white/70">Most of your reading happens after 10 pm</span>
+      <span className="text-[12px] text-white/70">{stars.typeDetail}</span>
     </div>
   </div>
 )
+
+export const StarsHeroCard = () => <HeroCard stars={useMyStats().stars} />
 
 export const StarFactors = () => (
   <>
     <Eyebrow>What builds your stars</Eyebrow>
     <Card className="overflow-hidden">
-      {starFactors.map((factor, i) => (
+      {useMyStats().stars.factors.map((factor, i) => (
         <div key={factor.label} className={cn('flex flex-col gap-2 px-4 py-3', i > 0 && 'border-t border-line')}>
           <div className="flex items-center justify-between">
             <span className="text-[15px] font-semibold">{factor.label}</span>
@@ -43,12 +53,14 @@ export const StarFactors = () => (
   </>
 )
 
-export const StarLevels = () => (
+export const StarLevels = () => {
+  const { level: mine } = useMyStats().stars
+  return (
   <>
     <Eyebrow>Star levels</Eyebrow>
     <Card className="overflow-hidden">
       {starLevels.map((level, i) => {
-        const yours = i + 1 === yourStars.level
+        const yours = i + 1 === mine
         return (
           <div
             key={level}
@@ -62,4 +74,5 @@ export const StarLevels = () => (
       })}
     </Card>
   </>
-)
+  )
+}

@@ -4,8 +4,8 @@ import { cn } from '#/lib/cn'
 import { Card } from '#/components/ui/Card'
 import { ProgressRing } from '#/components/ui/ProgressRing'
 import { CourseStatusTag } from '#/pages/courses/CourseCard'
-import type { CourseSummary } from '#/hooks/useTerm'
-import { shortCode } from './ThisWeekCard'
+import { shortCode } from '#/lib/labels'
+import type { CourseSummary } from '#/hooks/study/useTerm'
 
 type CoursesGlanceCardProps = {
   summaries: Array<CourseSummary>

@@ -38,17 +38,6 @@ export const greeting = (date: Date) => {
   return 'Good evening'
 }
 
-/** 2538 -> "42:18" */
-export const formatClock = (totalSecs: number) => {
-  const mins = String(Math.floor(totalSecs / 60)).padStart(2, '0')
-  const secs = String(totalSecs % 60).padStart(2, '0')
-  return `${mins}:${secs}`
-}
-
-/** 6 -> "0:06" */
-export const formatClipLength = (secs: number) =>
-  `0:${String(secs).padStart(2, '0')}`
-
 export const formatNumber = (n: number) => n.toLocaleString('en-US')
 
 export const percent = (pct: number) => `${Math.round(pct * 100)}%`
@@ -91,25 +80,6 @@ export const termWeek = (termStart: string, key: string) => {
   return diff < 0 ? 0 : Math.floor(diff / 7) + 1
 }
 
-/** Current and longest run of consecutive study days, ending today or yesterday. */
-export const streaks = (days: ReadonlySet<string>, today: string) => {
-  let current = 0
-  let cursor = days.has(today) ? today : addDays(today, -1)
-  while (days.has(cursor)) {
-    current += 1
-    cursor = addDays(cursor, -1)
-  }
-  let best = 0
-  let run = 0
-  let previous = ''
-  for (const key of [...days].sort()) {
-    run = previous && daysBetween(previous, key) === 1 ? run + 1 : 1
-    best = Math.max(best, run)
-    previous = key
-  }
-  return { current, best }
-}
-
 const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 /** "December 2026" for a day key. */
@@ -127,4 +97,13 @@ export const formatDaysAgo = (key: string, today: string) => {
   if (days === 1) return 'yesterday'
   if (days < 14) return `${days}d ago`
   return `${Math.floor(days / 7)}w ago`
+}
+
+/** "just now", "12m ago", "3h ago", then the day: for feed posts and notifications. */
+export const formatAgo = (iso: string, now: Date) => {
+  const minutes = Math.floor((now.getTime() - Date.parse(iso)) / 60_000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes}m ago`
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)}h ago`
+  return formatDaysAgo(dayKey(new Date(iso)), dayKey(now))
 }

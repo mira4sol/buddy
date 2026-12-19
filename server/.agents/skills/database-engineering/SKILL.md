@@ -9,24 +9,24 @@ description: How to work with PostgreSQL, Drizzle and Redis in Quad's server - s
 
 ## 1. Schema in Drizzle
 
-- `src/db/schema.ts` is the source of truth (split into `src/db/schema/<module>.ts` + an `index.ts` barrel once it grows). Keep it in step with the reference SQL in `quad-database`.
+- `src/db/schema.ts` is the source of truth (split into `src/db/schema/<module>.ts` + an `index.ts` barrel once it grows). Keep the table list and rules in `quad-database` in step.
 - Use `casing: 'snake_case'` in both `drizzle()` (`db/index.ts`) and `defineConfig` (`drizzle.config.ts`), so TS fields are camelCase and columns snake_case without naming each column twice.
 - Column choices:
   - ids: `uuid().primaryKey().defaultRandom()`
   - times: `timestamp({ withTimezone: true }).notNull().defaultNow()` (UTC `timestamptz`)
-  - calendar days (`starts_on`, `last_read_on`, `week_start`): `date({ mode: 'string' })` so a day never shifts across time zones
+  - calendar days (`starts_on`, `expires_on`, `day`): `date({ mode: 'string' })` so a day never shifts across time zones
   - money-like counters: `integer()`; use `bigint({ mode: 'number' })` only when values can exceed 2³¹
   - enums: one `pgEnum` per set, reused; derive the TS union from `enumValues`
 - Constraints live in the schema, not only in code: `notNull`, `unique`, `check`, foreign keys with explicit `onDelete`. Index/constraint callbacks return an **array**:
   ```ts
-  export const lmsProgress = pgTable(
-    'lms_progress',
+  export const itemTicks = pgTable(
+    'item_ticks',
     {
       userId: uuid().notNull().references(() => users.id, { onDelete: 'cascade' }),
-      itemId: uuid().notNull().references(() => courseWeeks.id, { onDelete: 'cascade' }),
+      itemId: uuid().notNull().references(() => weekItems.id, { onDelete: 'cascade' }),
       completedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     },
-    (t) => [primaryKey({ columns: [t.userId, t.itemId] }), index().on(t.userId, t.completedAt)],
+    (t) => [primaryKey({ columns: [t.userId, t.itemId] }), index().on(t.itemId)],
   )
   ```
 - Row types come from the schema: `type User = typeof users.$inferSelect`, `type NewUser = typeof users.$inferInsert`. API shapes come from zod. Never hand-write a third copy.
@@ -35,9 +35,10 @@ description: How to work with PostgreSQL, Drizzle and Redis in Quad's server - s
 ## 2. Migrations
 
 1. Edit the schema.
-2. `pnpm db:generate` → read the generated SQL in `drizzle/` before committing (renames can come out as drop + add).
-3. `pnpm db:migrate` locally; CI runs migrations before deploy.
+2. `npm run db:generate` → read the generated SQL in `drizzle/` before committing (renames can come out as drop + add).
+3. `npm run db:migrate` locally; CI runs migrations before deploy.
 - Never edit a migration that has been applied anywhere; add a new one.
+- `pnpm db:reset` drops and recreates the local database (`NODE_ENV !== 'production'` only); pair with `pnpm db:setup` (`db:migrate` + `db:seed`) for a clean local rebuild.
 - `pnpm db:push` is for throwaway local databases only — never staging or production.
 - Destructive changes go in two steps: stop using the column (deploy), then drop it (next migration).
 - Big tables: create indexes `CONCURRENTLY` in a hand-written migration; backfill in batches.
@@ -54,8 +55,9 @@ description: How to work with PostgreSQL, Drizzle and Redis in Quad's server - s
 
 - Multi-step writes use `db.transaction(async (tx) => { … })`. Pass `tx` to helpers; never mix `db` and `tx` inside one transaction.
 - Keep transactions short: no network calls (Google, R2, Redis) inside them. Queue events **after** commit.
-- Lock rows you check-then-write: `select … for update` (`.for('update')`) on the table row before counting seats.
-- Prefer constraints over "check then insert": a unique key plus `onConflictDoNothing()` / `onConflictDoUpdate()` is race-free. Ledger rows (`rewards`) and auto posts rely on this for idempotency.
+- Enforce multi-column invariants with Postgres `check` constraints in `schema.ts` (e.g., `universities_strict_domain` requiring `email_domain` whenever `strict_domain = true`, `academic_calendars_dates` enforcing `ends_on > starts_on`, and `invite_links_shape` separating `class` invites from email-locked single-use `admin` invites).
+- Lock rows or use conditional atomic updates (`where(and(eq(...), isNull(usedAt)))`) for single-use claims like admin invites.
+- Prefer constraints over "check then insert": a unique key plus `onConflictDoNothing()` / `onConflictDoUpdate()` is race-free. Ledger rows (`xp_events`) and auto posts rely on this for idempotency.
 - Handle expected violations in the service or let `errorHandler` map them (`23505` → 409).
 
 ## 5. Pagination and ordering
@@ -82,7 +84,9 @@ description: How to work with PostgreSQL, Drizzle and Redis in Quad's server - s
 
 ## 9. Redis
 
-- Key names, types and TTLs are defined in `quad-system-design`; add new keys there in the same change. Always prefix `sg:`.
+Not used yet. When a feature needs it:
+
+- Document key names, types and TTLs in `quad-system-design` in the same change. Prefix every key `quad:`.
 - Every key either has a TTL or is pruned by a job. No unbounded keys.
 - Never `KEYS` in production; use `SCAN`. Batch related commands with `multi()` / pipelines.
 - Redis holds live or recomputable data only. If losing it would lose truth, it belongs in Postgres.
@@ -91,7 +95,7 @@ description: How to work with PostgreSQL, Drizzle and Redis in Quad's server - s
 ## 10. Testing
 
 - Tests run against a real Postgres (Docker) with migrations applied; truncate tables between test files. Don't mock Drizzle.
-- Test the constraints too: double tick returns one row, seventh seat fails, duplicate reward is ignored.
+- Test the constraints too: double tick returns one row, duplicate XP is ignored.
 
 ## 11. Don'ts
 

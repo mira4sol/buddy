@@ -1,4 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { ClassManagersPage } from '#/pages/class/ClassManagersPage'
+import { ClassModeratorsPage } from '#/pages/class/ClassModeratorsPage'
 
-export const Route = createFileRoute('/class/managers')({ component: ClassManagersPage })
+export const Route = createFileRoute('/_app/class/moderators')({ component: ClassModeratorsPage })

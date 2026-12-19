@@ -1,25 +1,31 @@
 import { Link } from '@tanstack/react-router'
 import { Check, ChevronRight } from 'lucide-react'
-import { term } from '#/lib/sample-courses'
 import { cn } from '#/lib/cn'
 import { percent } from '#/lib/date'
+import { shortCode, subjectCode } from '#/lib/labels'
 import { ProgressRing } from '#/components/ui/ProgressRing'
 import { Tag } from '#/components/ui/Tag'
-import type { CourseSummary } from '#/hooks/useTerm'
-
-/** "MIVA-AIT 110" -> "AIT", "MTH 102" -> "MTH": the short subject code. */
-export const subjectCode = (code: string) => code.replace('MIVA-', '').split(' ')[0]
+import type { CourseSummary } from '#/hooks/study/useTerm'
 
 type StatusProps = { summary: CourseSummary; currentWeek: number }
 
 export const CourseStatusTag = ({ summary, currentWeek }: StatusProps) => {
+  if (currentWeek === 0) {
+    return summary.doneCount > 0 ? (
+      <Tag tone="ink" className="gap-1">
+        <Check size={11} strokeWidth={3} /> Ahead · {summary.doneCount} wk
+      </Tag>
+    ) : (
+      <Tag tone="soft">Starts soon</Tag>
+    )
+  }
   if (summary.status === 'behind') {
     return <Tag className="bg-behind-soft text-behind">{summary.behindBy} behind</Tag>
   }
   if (summary.status === 'done') {
     return (
       <Tag tone="soft" className="gap-1">
-        <Check size={11} strokeWidth={3} /> Wk {currentWeek}
+        <Check size={11} strokeWidth={3} /> {summary.currentDone ? `Wk ${currentWeek}` : 'Up to date'}
       </Tag>
     )
   }
@@ -30,18 +36,17 @@ type WeekDotsProps = { summary: CourseSummary; currentWeek: number; className?: 
 
 /** Twelve ticks, one per teaching week: done (ink), missed (red), now (lime). */
 export const WeekDots = ({ summary, currentWeek, className }: WeekDotsProps) => (
-  <ol aria-label={`${summary.doneCount} of ${term.weeks} weeks done`} className={cn('flex gap-[3px]', className)}>
-    {Array.from({ length: term.weeks }, (_, i) => {
-      const week = i + 1
+  <ol aria-label={`${summary.doneCount} of ${summary.course.weeks.length} weeks done`} className={cn('flex gap-[3px]', className)}>
+    {summary.course.weeks.map(({ week, title }) => {
       const done = week in summary.done
-      const missed = !done && week < currentWeek
+      const missed = currentWeek > 0 && !done && title !== null && week < currentWeek
       return (
         <li
           key={week}
           className={cn(
             'h-1.5 flex-1 rounded-full',
             done ? 'bg-ink' : missed ? 'bg-behind/70' : 'bg-surface-2',
-            week === currentWeek && !done && 'bg-hl ring-1 ring-ink/40',
+            currentWeek > 0 && week === currentWeek && !done && 'bg-hl ring-1 ring-ink/40',
           )}
         />
       )
@@ -80,7 +85,7 @@ export const CourseCard = ({ summary, currentWeek, className }: CourseProps) => 
         <div className="text-[12px] text-ink-2">
           {course.code}
           <br />
-          {summary.doneCount} of {term.weeks} weeks
+          {summary.doneCount} of {course.weeks.length} weeks
         </div>
         <CourseRing summary={summary} size={48} />
       </div>
@@ -97,7 +102,7 @@ export const CourseRow = ({ summary, currentWeek }: CourseProps) => {
       <span className="min-w-0 flex-1">
         <span className="block text-[14px] font-semibold leading-[18px]">{course.title}</span>
         <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-ink-2">
-          {course.code.replace('MIVA-', '')}
+          {shortCode(course.code)}
           <CourseStatusTag summary={summary} currentWeek={currentWeek} />
         </span>
       </span>

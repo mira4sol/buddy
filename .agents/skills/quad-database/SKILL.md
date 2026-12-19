@@ -1,346 +1,90 @@
 ---
 name: quad-database
-description: Quad's PostgreSQL schema (24 tables), what is derived instead of stored, and common queries (current week, course progress). Read before changing server/src/db/schema.ts, writing queries, or adding any column or table.
+description: Quad's PostgreSQL schema (20 tables), what is derived instead of stored, and the rules behind XP, the week read, active semesters, academic calendars and ticks. Read before changing server/src/db/schema.ts, writing queries, or adding any column or table.
 ---
 
 # Quad: database design
 
-The SQL below is the **reference design**. The source of truth in code is `server/src/db/schema.ts` (Drizzle); keep both in step. Migration workflow: see `database-engineering`.
+The source of truth is `server/src/db/schema.ts` (Drizzle). This file explains the design; columns, checks and indexes are only listed where they carry a rule. Migration workflow: see `database-engineering`.
 
 ## Principles
 
-- Every table backs something on a screen. If a value can be computed from existing rows, Redis, or code, **don't store it**.
+- Every table backs something on a screen. If a value can be computed from existing rows or code, **don't store it**.
 - Before adding a table or column, check "Derived, not stored" below and say in the PR why it can't be derived.
-- Primary keys: `uuid` with `gen_random_uuid()` (Drizzle `uuid().defaultRandom()`). Join tables use composite keys.
-- snake_case plural tables and snake_case columns. Times are `timestamptz` (UTC); "today", weeks and streaks are computed in Africa/Lagos.
+- Primary keys: `uuid` defaulting to random. Join tables use composite keys.
+- snake_case plural tables and snake_case columns. Times are `timestamptz` (UTC). A value that is a calendar day (`starts_on`, `expires_on`, `xp_events.day`) is a `date` in Africa/Lagos.
 - `created_at` defaults to `now()`. No `updated_at` columns or triggers.
-- Closed sets → Postgres enums. Open sets (badge codes, notification types, reward reasons) → `text`.
-- XP and coins share one `rewards` ledger; totals are summed on read.
-- Only services (and jobs/event consumers) query the database.
+- Closed sets are Postgres enums.
+- Only services (and scripts in `src/db/`) query the database.
+
+## Hierarchy
+
+```
+universities → academic_calendars ─────────────────────────┐
+             └→ schools → departments → classes → class_terms → courses → course_weeks → week_items
+                                          ├── study_groups
+                                          ├── invite_links (class or standalone admin)
+                                          └── class_members → users
+```
+
+- An **academic calendar** belongs to a university (`semester`, `session`, `starts_on`, `ends_on`, `weeks`) and is shared by every school, department and class in that university. Creating a new semester only allows current or upcoming calendars (`ends_on >= today`).
+- A **class** is one set of students in a department ("May 2026 cohort"). Several run side by side, e.g. one in 100L first semester and one in 100L second semester.
+- A **term** (`class_terms`) links a class + `level` to an `academic_calendars` row. Courses belong to a term, so every semester keeps its own courses and ticks while dates stay synced to the university calendar.
+- A user is in **one** class and sees nothing outside it.
+
+## Tables
+
+| Table | Holds | Rules worth knowing |
+| --- | --- | --- |
+| `universities`, `schools`, `departments` | the academic tree | names unique within their parent; `universities` carries `email_domain` (lowercase, no `@`) and `strict_domain` (default `false`; when `true`, `email_domain` is required and class sign-in/sign-up enforces a verified Google Workspace account on that domain); a department has a `programme` |
+| `academic_calendars` | `university_id`, `name`, `semester` (1/2), `session` ("2026/2027"), `starts_on`, `ends_on`, `weeks` (12) | unique per `(university_id, semester, session)`; `ends_on > starts_on`; status (`upcoming`/`current`/`past`) is derived from Lagos today |
+| `classes` | name and the XP settings `week_xp` (50), `assessment_xp` (100), `daily_login_xp` (5) | reps, moderators and admins change the XP |
+| `class_terms` | `class_id`, `calendar_id`, `level`, `is_active` | unique per `(class_id, calendar_id)`; partial unique index `one_active_term_per_class`; semester dates come from `academic_calendars` |
+| `users` | `google_sub`, `email` (citext), `full_name`, `avatar_url`, `whatsapp` (E.164), `is_admin` | `google_sub` is null until a seeded account first signs in; name and photo refresh at each sign-in; `whatsapp` is null until setup is done |
+| `sessions` | one signed-in device, `expires_at` 30 weeks on | the JWT cookie names this row; deleting it ends the session |
+| `study_groups` | "Study group 3", the student's team | name unique in the class |
+| `invite_links` | `token`, `kind` (`class`, `admin`), `class_id` (nullable), `email` (citext, nullable), `label`, `expires_on` (last day it works, null = never), `used_at`, `revoked_at` | `class` invites require `class_id` and null `email`/`used_at`; `admin` invites require null `class_id`, an `email` lock, and are single-use (`used_at` set atomically on claim); status (`active`/`used`/`expired`/`revoked`) is derived |
+| `class_members` | user (primary key), class, `role` (`student`, `moderator`, `rep`), `role_since`, `study_group_id`, `invite_link_id`, `feed_seen_at` | a composite foreign key keeps the group inside the member's class |
+| `courses` | `term_id`, `code`, `title`, `units`, `kind` | code unique in the term |
+| `course_weeks` | `week`, `title`, `xp` | created for every week when a course is added; a null `title` means not set up yet and can't be ticked; null `xp` uses the class setting |
+| `week_items` | `type` (`lecture`, `assessment`), `position`, `title`, `kind`, `url`, `pdf_url`, `pdf_file_url`, `xp` | a week with no separate lectures has **one lecture with a null title**: the week itself. `xp` is for assessments only |
+| `item_ticks` | a row = ticked done | primary key (user, item) |
+| `xp_events` | the XP ledger: `kind` (`week`, `assessment`, `daily_login`), `xp`, `day`, `week_id`, `item_id` | partial unique indexes mean nothing is awarded twice; the amount is kept as earned, so changing a setting never rewrites history |
+| `posts` | `kind` `win` (has `week_id`) or `note` (has `body`) | one win per author and week |
+| `post_reactions`, `post_replies` | one reaction per person; replies | |
+| `notifications` | `nudge` or `reply`, with actor, `day`, `read_at` | one nudge per pair per day (partial unique index) |
+
+## Rules
+
+- **Finishing a week** = every lecture of it ticked. That earns the week's XP and posts a win. Unticking takes both back. Assessments don't count toward the week; each earns its own XP.
+- **Daily XP:** the first `GET /me` of a Lagos day inserts the `daily_login` event. That row also means "active that day".
+- **Week read** (`readWeek`) = the highest week N such that **every** course of the active term has weeks 1 to N finished, else 0. Week 2 everywhere plus week 4 of one course is still week 2.
+- **Teaching week** (`currentWeek`) = `0` when Lagos today is before `academic_calendars.starts_on` (pre-semester — nothing is overdue or missed), otherwise weeks since `starts_on` plus one, clamped to `1..weeks`. It is about the calendar, not about the student.
+- **Switching semester:** activate another term; everything the app shows follows it. XP totals stay with the student.
+- **Editing a week** keeps the ids of items that stay, so ticks survive. Removing an item removes its ticks.
 
 ## Derived, not stored
 
 | Shown in the app | Computed from |
 | --- | --- |
-| XP total, level, coin balance | `sum(xp)`, `sum(coins)` from `rewards`; level curve in code |
-| Weekly XP, rank, change arrow | Redis `sg:lb:{w}` this week vs last week |
-| Team match scores | members' `rewards.xp` for that week |
-| Reader stars, tier, Night Owl | `reading_sessions.focused_seconds` and start times; tiers in code |
-| Badge names, icons, rules | `server/src/utils/constants/badges.ts`; only `user_badges` is stored |
-| Reaction and reply counts | `count(*)` on `post_reactions`, `post_replies` |
-| Online now, rosters, heartbeats | Redis presence keys |
-| Nudge limit (1 per pair per day) | Redis `sg:nudge:{from}:{to}`; the nudge itself is a notification |
-| Current week per course | `semesters.starts_on` + today |
-| Seats per table (6), match prize (200 coins) | constants in code |
-| Group member counts, students without a group | `count(*)` on `team_members` |
+| XP, weekly XP, rank, change arrow | `sum(xp_events.xp)`, by `day` for weeks |
+| Level, coins, reader stars, badges | `server/src/utils/constants/game.ts` from XP and ticks |
+| Streak, study days | distinct Lagos days in `item_ticks` |
+| Week read, weeks done, progress % | ticks against the term's lectures |
+| Study group score, "read today" | its members' XP and ticks |
+| Invite status and "joined" count | `expires_on`, `used_at`, `revoked_at`; `count(*)` on `class_members.invite_link_id` (or `used_at` for admin invites) |
+| Needs setup | a class member whose `whatsapp` is null (the setup page saves it together with the group) |
+| New posts, unread bell | `class_members.feed_seen_at`; `notifications.read_at is null` |
+| Reaction and reply counts | `count(*)` |
 
-## Schema
+The shared queries for these are in `services/progress.service.ts` and `services/standings.service.ts`. Reuse them.
 
-```sql
-create extension if not exists citext;   -- case-insensitive email; gen_random_uuid() is built in
+## Seed
 
-create type user_role      as enum ('student', 'course_rep', 'admin');
-create type lms_item_type  as enum ('reading', 'video', 'quiz', 'assignment', 'test');
-create type clip_audience  as enum ('table', 'whisper', 'post');
-create type post_type      as enum ('win', 'voice', 'note');
-create type reaction_kind  as enum ('well_done', 'listened', 'saved');
-
--- Academic (M2)
-create table schools (
-  id         uuid primary key default gen_random_uuid(),
-  slug       text not null unique,                 -- 'computing'
-  name       text not null,                        -- 'School of Computing'
-  image_url  text
-);
-
-create table departments (
-  id         uuid primary key default gen_random_uuid(),
-  school_id  uuid not null references schools(id),
-  slug       text not null,
-  name       text not null unique,                 -- identifies the class across Quad
-  programme  text not null,                        -- 'BSc Artificial Intelligence'
-  unique (school_id, slug)
-);
-
-create table semesters (
-  id          uuid primary key default gen_random_uuid(),
-  name        text not null unique,                -- '2026/27 First Semester'
-  starts_on   date not null,
-  ends_on     date not null,
-  is_current  boolean not null default false
-);
-create unique index one_current_semester on semesters (is_current) where is_current;
-
-create table courses (
-  id             uuid primary key default gen_random_uuid(),
-  code           text not null unique,             -- 'STA 111'
-  title          text not null,
-  department_id  uuid references departments(id)   -- null = shared across departments
-);
-
--- Identity (M1)
-create table users (
-  id                      uuid primary key default gen_random_uuid(),
-  google_sub              text not null unique,    -- Google's permanent account id
-  email                   citext not null unique check (email like '%@miva.edu.ng'),
-  full_name               text not null,
-  display_name            text not null,           -- 'David O.'
-  avatar_url              text,
-  role                    user_role not null default 'student',
-  department_id           uuid references departments(id),
-  programme               text,
-  streak_days             int not null default 0,
-  longest_streak          int not null default 0,
-  last_read_on            date,                    -- last day with a tick, Africa/Lagos
-  feed_seen_at            timestamptz not null default now(),
-  show_activity_to_peers  boolean not null default true,
-  created_at              timestamptz not null default now()
-);
-create index users_department_idx on users (department_id);
-
-create table refresh_tokens (                      -- one per signed-in device, valid until sign-out
-  id          uuid primary key default gen_random_uuid(),
-  user_id     uuid not null references users(id) on delete cascade,
-  token_hash  text not null unique,                -- sha256, never the raw token
-  user_agent  text,
-  revoked_at  timestamptz,
-  created_at  timestamptz not null default now()
-);
-
-create table enrollments (
-  user_id      uuid not null references users(id) on delete cascade,
-  course_id    uuid not null references courses(id),
-  semester_id  uuid not null references semesters(id),
-  primary key (user_id, course_id, semester_id)
-);
-
--- LMS catalogue and ticks (M3)
-create table course_weeks (                        -- one row per item in a course's week, tests included
-  id           uuid primary key default gen_random_uuid(),
-  course_id    uuid not null references courses(id),
-  semester_id  uuid not null references semesters(id),
-  week         smallint not null check (week between 1 and 20),
-  week_title   text not null,                      -- 'Measures of dispersion'
-  position     smallint not null default 1,        -- order in the week; tests use 99 (the assessment after the week, usually weeks 4 and 9)
-  title        text not null,
-  type         lms_item_type not null default 'reading',
-  lms_url      text,
-  xp_value     int not null default 20,
-  unique (course_id, semester_id, week, position)
-);
-
-create table lms_progress (                        -- a row = ticked done
-  user_id       uuid not null references users(id) on delete cascade,
-  item_id       uuid not null references course_weeks(id) on delete cascade,
-  completed_at  timestamptz not null default now(),
-  primary key (user_id, item_id)
-);
-create index lms_progress_user_time_idx on lms_progress (user_id, completed_at);
-
--- Reading (M5)
-create table reading_tables (
-  id             uuid primary key default gen_random_uuid(),
-  department_id  uuid references departments(id),  -- null = the Library
-  number         int not null,                     -- 'Table 4'
-  course_id      uuid references courses(id),
-  unique nulls not distinct (department_id, number)
-);
-
-create table reading_sessions (
-  id               uuid primary key default gen_random_uuid(),
-  user_id          uuid not null references users(id) on delete cascade,
-  table_id         uuid not null references reading_tables(id),
-  item_id          uuid references course_weeks(id),
-  started_at       timestamptz not null default now(),
-  ended_at         timestamptz,
-  focused_seconds  int not null default 0           -- written when the session ends
-);
-create unique index one_open_session_per_user on reading_sessions (user_id) where ended_at is null;
-create index open_sessions_by_table on reading_sessions (table_id) where ended_at is null;
-create index sessions_user_time_idx on reading_sessions (user_id, started_at);
-
--- Voice (M6)
-create table voice_clips (
-  id              uuid primary key default gen_random_uuid(),
-  user_id         uuid not null references users(id) on delete cascade,
-  audience        clip_audience not null,
-  table_id        uuid references reading_tables(id),
-  target_user_id  uuid references users(id),       -- whisper recipient
-  storage_key     text not null unique,
-  duration_ms     int not null check (duration_ms between 300 and 60000),
-  transcript      text,
-  expires_at      timestamptz,                     -- null = keep (attached to a post)
-  hidden_at       timestamptz,
-  created_at      timestamptz not null default now(),
-  check ((audience = 'whisper') = (target_user_id is not null))
-);
-create index clips_table_time_idx on voice_clips (table_id, created_at desc);
-
--- Rewards and badges (M7)
-create table rewards (                             -- one ledger for XP and coins
-  id          uuid primary key default gen_random_uuid(),
-  user_id     uuid not null references users(id) on delete cascade,
-  xp          int not null default 0,
-  coins       int not null default 0,
-  reason      text not null,                       -- 'item_completed', 'team_win'
-  source_id   uuid not null,
-  week_start  date not null,                       -- Monday, Africa/Lagos
-  created_at  timestamptz not null default now(),
-  unique (user_id, reason, source_id)              -- never awarded twice
-);
-create index rewards_user_week_idx on rewards (user_id, week_start);
-
-create table user_badges (
-  user_id     uuid not null references users(id) on delete cascade,
-  badge_code  text not null,
-  earned_at   timestamptz not null default now(),
-  primary key (user_id, badge_code)
-);
-
--- Teams (M9)
-create table teams (                               -- a class's study group ('Study group 3')
-  id             uuid primary key default gen_random_uuid(),
-  name           text not null,
-  department_id  uuid not null references departments(id),  -- the class
-  created_by     uuid not null references users(id),
-  created_at     timestamptz not null default now(),
-  unique (department_id, name)
-);
-
-create table team_members (
-  team_id  uuid not null references teams(id) on delete cascade,
-  user_id  uuid not null unique references users(id) on delete cascade, -- one team per user
-  primary key (team_id, user_id)
-);
-
-create table class_managers (                      -- students a rep or admin lets run one class
-  department_id  uuid not null references departments(id) on delete cascade,
-  user_id        uuid not null references users(id) on delete cascade,
-  added_by       uuid not null references users(id),
-  created_at     timestamptz not null default now(),
-  primary key (department_id, user_id)
-);
-
-create table team_matches (
-  id              uuid primary key default gen_random_uuid(),
-  week_start      date not null,
-  team_a_id       uuid not null references teams(id),
-  team_b_id       uuid not null references teams(id),
-  winner_team_id  uuid references teams(id),
-  check (team_a_id <> team_b_id),
-  unique (week_start, team_a_id),
-  unique (week_start, team_b_id)
-);
-
--- Invite links (M1)
-create table invite_links (
-  id             uuid primary key default gen_random_uuid(),
-  token          text not null unique,             -- /join/:token
-  label          text not null,
-  department_id  uuid not null references departments(id),
-  programme      text not null,
-  semester_id    uuid not null references semesters(id),
-  expires_at     timestamptz,
-  revoked_at     timestamptz,
-  created_by     uuid not null references users(id),
-  created_at     timestamptz not null default now()
-);
-
-create table invite_link_courses (
-  invite_link_id  uuid not null references invite_links(id) on delete cascade,
-  course_id       uuid not null references courses(id),
-  primary key (invite_link_id, course_id)
-);
-
-alter table users add column invite_link_id uuid references invite_links(id);
-
--- Feed and notifications (M10, M11)
-create table posts (
-  id             uuid primary key default gen_random_uuid(),
-  author_id      uuid not null references users(id) on delete cascade,
-  type           post_type not null,
-  course_id      uuid references courses(id),
-  department_id  uuid references departments(id),  -- author's, for 'My department'
-  team_id        uuid references teams(id),        -- author's, for 'My team'
-  body           text,
-  clip_id        uuid references voice_clips(id),
-  xp_awarded     int,
-  source_id      uuid unique,                      -- the tick behind an automatic win post
-  hidden_at      timestamptz,
-  created_at     timestamptz not null default now(),
-  check ((type = 'voice') = (clip_id is not null))
-);
-create index posts_feed_idx      on posts (created_at desc, id) where hidden_at is null;
-create index posts_feed_dept_idx on posts (department_id, created_at desc) where hidden_at is null;
-create index posts_feed_team_idx on posts (team_id, created_at desc) where hidden_at is null;
-
-create table post_reactions (
-  post_id  uuid not null references posts(id) on delete cascade,
-  user_id  uuid not null references users(id) on delete cascade,
-  kind     reaction_kind not null,
-  primary key (post_id, user_id, kind)
-);
-
-create table post_replies (
-  id          uuid primary key default gen_random_uuid(),
-  post_id     uuid not null references posts(id) on delete cascade,
-  author_id   uuid not null references users(id) on delete cascade,
-  body        text not null,
-  hidden_at   timestamptz,
-  created_at  timestamptz not null default now()
-);
-create index replies_post_idx on post_replies (post_id, created_at);
-
-create table notifications (                       -- nudges, read-with invites, badges, match results
-  id          uuid primary key default gen_random_uuid(),
-  user_id     uuid not null references users(id) on delete cascade,
-  type        text not null,
-  payload     jsonb not null default '{}',
-  read_at     timestamptz,
-  created_at  timestamptz not null default now()
-);
-create index notifications_user_idx on notifications (user_id, created_at desc);
-```
-
-## How to work with it
-
-Drizzle schema rules, migrations workflow, transactions, pagination, indexes and Redis usage are in `server/.agents/skills/database-engineering`.
-
-## Common queries
-
-Current week and per-course progress for a student (powers Up next and "Your courses"):
-
-```sql
-with cur as (
-  select id as semester_id,
-         least(greatest(((now() at time zone 'Africa/Lagos')::date - starts_on) / 7 + 1, 1), 20) as week
-  from semesters where is_current
-)
-select c.id, c.code, c.title, cur.week as current_week,
-       min(w.week_title) filter (where w.week = cur.week)         as current_week_title,
-       count(w.id)                                                as total_items,
-       count(p.item_id)                                           as done_items,
-       round(100.0 * count(p.item_id) / nullif(count(w.id), 0))   as percent_done,
-       count(w.id)      filter (where w.week = cur.week)          as week_items,
-       count(p.item_id) filter (where w.week = cur.week)          as week_done,
-       count(w.id) filter (where w.week < cur.week and p.item_id is null) as overdue_items
-from enrollments e
-join cur on cur.semester_id = e.semester_id
-join courses c on c.id = e.course_id
-left join course_weeks w on w.course_id = c.id and w.semester_id = cur.semester_id
-left join lms_progress p on p.item_id = w.id and p.user_id = $1
-where e.user_id = $1
-group by c.id, c.code, c.title, cur.week
-order by percent_done asc nulls first;
-```
-
-Assumption: every course advances one week every 7 days from `starts_on`. If Miva weeks become irregular (breaks, a test week that pushes week 5 back), add `starts_on date` to `course_weeks` and pick the latest item with `starts_on <= current_date`.
-
-XP and coins: `select coalesce(sum(xp),0), coalesce(sum(coins),0) from rewards where user_id = $1` (add `and week_start = $2` for weekly XP).
+`pnpm db:seed` (safe to run again) creates Miva University (`email_domain = 'miva.edu.ng'`, `strict_domain = true`), its `2026/2027 Second Semester` academic calendar (`2027-01-11` to `2027-04-11`, 12 teaching weeks), School of Computing → Artificial Intelligence → "May 2026 cohort" attached to that calendar at 100L, the 8 courses in `src/db/seed/courses.json` and Study groups 1–7. When `SEED_ADMIN_EMAIL` is set, it ensures a standalone single-use admin invite for that email (not attached to any university) and prints the full `${FRONTEND_URL}/join/<token>` link. `SEED_MODERATOR_EMAIL` becomes that class's moderator in Study group 1. `pnpm db:admin -- <email> [--remove]` toggles admin on an existing account; `pnpm db:reset` drops and recreates the local dev database.
 
 ## Add later, only when needed
 
-- `reports` table, when moderation needs a queue.
+- A `hidden_at` on posts and replies, when moderation needs to hide without deleting.
 - `pg_trgm` indexes, when `ILIKE` search gets slow.
-- A transactional outbox, if losing an event after a crash ever matters.
-- Cached totals in Redis, if summing `rewards` ever gets slow.
+- Cached totals, if summing `xp_events` ever gets slow.

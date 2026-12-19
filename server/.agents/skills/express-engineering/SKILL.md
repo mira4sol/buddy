@@ -79,7 +79,7 @@ Stack: Node.js 22+, Express 5, TypeScript (strict), zod 4, Drizzle (`postgres` d
   export class ConflictError extends AppError { constructor(m: string, code = 'CONFLICT') { super(m, 409, code) } }
   ```
 - `errorHandler` maps, in order: `AppError` → its status/code; `ZodError` → 400 with `z.flattenError(err)` field errors; Postgres errors (via `err.cause?.code` on Drizzle query errors) → `23505` unique violation 409, `23503` foreign key 409, `23514` check 400; anything else → 500 with a generic message. Log 5xx with the request id; never send stack traces or SQL.
-- Domain codes the client relies on stay stable: `NOT_MIVA_ACCOUNT`, `INVITE_REQUIRED`, `TABLE_FULL`, `DAILY_XP_CAP`, `NUDGE_LIMIT`.
+- Domain codes the client relies on stay stable: `DOMAIN_NOT_ALLOWED`, `NOT_MIVA_ACCOUNT`, `EMAIL_UNVERIFIED`, `INVITE_REQUIRED`, `INVITE_INVALID`, `INVITE_EMAIL_MISMATCH`, `ACCOUNT_MISMATCH`, `NUDGE_LIMIT`.
 
 ## 6. Responses
 
@@ -90,10 +90,9 @@ Stack: Node.js 22+, Express 5, TypeScript (strict), zod 4, Drizzle (`postgres` d
 
 ## 7. Auth
 
-- Access token: short-lived JWT verified with `jose` (`jwtVerify`) in `requireAuth`, which sets `req.user` (typed in `types/express.d.ts`).
-- Refresh token: random 32 bytes (`crypto.randomBytes`), stored as a sha256 hash, sent as an httpOnly, Secure, SameSite=Strict cookie, rotated on every refresh; reuse of an old token revokes that device's chain.
-- `requireRole('admin')` for role checks; ownership checks belong in services.
-- Google sign-in rules (domain check, invite requirement) are in `quad-system-design`; implement them in `services/auth.service.ts` only.
+- One httpOnly, SameSite=Lax cookie holds a 30-week JWT (`jose`) that names a `sessions` row. `requireAuth` verifies it and loads the session, user and class role into `req` (typed in `types/express.d.ts`). There is no refresh token.
+- Role checks are middlewares (`middlewares/auth.ts`): class roles for `/classes/:classId`, the admin flag for `/admin`. Ownership checks belong in services.
+- Google sign-in rules (university-scoped `strict_domain` + `email_domain` check, class vs email-locked single-use admin invites) are in `quad-system-design`; verify Google identity in `services/google.service.ts` and enforce domain + invite policy in `services/auth.service.ts`.
 
 ## 8. Env and config
 
@@ -116,6 +115,8 @@ Stack: Node.js 22+, Express 5, TypeScript (strict), zod 4, Drizzle (`postgres` d
 
 ## 11. Socket.IO handlers
 
+Not used yet; these rules apply once a feature needs live updates.
+
 - Authenticate in `io.use` (verify the access token from the handshake) and attach the user to `socket.data`.
 - Every client event payload is parsed with zod; invalid payloads are dropped (with an ack error if the event uses acks).
 - Room joins are decided by the server from the user's data (team, department, open session); never join a room name sent by the client.
@@ -123,6 +124,8 @@ Stack: Node.js 22+, Express 5, TypeScript (strict), zod 4, Drizzle (`postgres` d
 - Throttle broadcasts (presence ≤ every 5 s per room).
 
 ## 12. Jobs and events (BullMQ)
+
+Not used yet; these rules apply once a feature needs background work.
 
 - Queue domain events **after** the transaction commits. Give each job a deterministic `jobId` (e.g. `lms.item_completed:<userId>:<itemId>`) so duplicates are dropped.
 - Consumers are idempotent (unique keys in the DB), retry with exponential backoff, and set `removeOnComplete` / `removeOnFail` limits.

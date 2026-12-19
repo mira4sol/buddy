@@ -1,5 +1,5 @@
 import { Card } from '#/components/ui/Card'
-import type { CourseSummary } from '#/hooks/useTerm'
+import type { CourseSummary } from '#/hooks/study/useTerm'
 import { CourseCard, CourseRow } from './CourseCard'
 
 type CourseCollectionProps = {

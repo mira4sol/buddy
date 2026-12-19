@@ -1,78 +1,104 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
-import { person, rankRows } from '#/lib/sample-data'
 import { cn } from '#/lib/cn'
 import { formatNumber } from '#/lib/date'
-import { useStudyStore } from '#/store/useStudyStore'
+import { plural } from '#/lib/labels'
+import { useMe } from '#/hooks/me/useMe'
 import { Avatar } from '#/components/ui/Avatar'
 import { Card } from '#/components/ui/Card'
-import { initials } from '#/lib/initials'
-
-const columns = 'grid grid-cols-[38px_170px_minmax(0,1fr)_80px_78px_78px_48px] items-center px-5'
+import type { BoardSort, RankRow } from '#/types/api'
+import { boardValue } from './Podium'
 
 const Change = ({ change }: { change: number }) => {
-  if (change > 0) {
-    return (
-      <span className="flex items-center gap-0.5 font-semibold">
-        <ArrowUp size={12} strokeWidth={2.5} aria-label="up" /> {change}
-      </span>
-    )
-  }
-  if (change < 0) {
-    return (
-      <span className="flex items-center gap-0.5 font-semibold text-behind">
-        <ArrowDown size={12} strokeWidth={2.5} aria-label="down" /> {Math.abs(change)}
-      </span>
-    )
-  }
-  return <span className="text-ink-3">–</span>
+  if (change === 0) return <span className="text-ink-3">–</span>
+  const up = change > 0
+  const Icon = up ? ArrowUp : ArrowDown
+  return (
+    <span className={cn('inline-flex items-center gap-0.5 font-semibold', !up && 'text-behind')}>
+      <Icon size={12} strokeWidth={2.5} aria-label={up ? 'up' : 'down'} /> {Math.abs(change)}
+    </span>
+  )
 }
 
-export const RankTable = () => {
-  const xp = useStudyStore((s) => s.xp)
-  const marked = useStudyStore((s) => s.marked)
+type BoardProps = { rows: Array<RankRow>; sort: BoardSort }
+
+/** Desktop: everyone in the class, with the week they have read up to. */
+export const RankTable = ({ rows, sort }: BoardProps) => {
+  const me = useMe()
   return (
     <Card className="overflow-hidden">
-      <table className="w-full text-left text-[12px]">
+      <table className="w-full text-left text-[13px]">
         <thead>
-          <tr className={cn(columns, 'h-11 text-[11px] text-ink-2')}>
-            <th className="font-medium">#</th>
-            <th className="font-medium">Student</th>
-            <th className="font-medium">Department</th>
-            <th className="font-medium">Items done</th>
-            <th className="font-medium">Streak</th>
-            <th className="font-medium">XP</th>
-            <th className="font-medium">Change</th>
+          <tr className="h-11 text-[11px] text-ink-2 [&>th]:font-medium">
+            <th className="w-12 pl-5">#</th>
+            <th>Student</th>
+            <th>Study group</th>
+            <th className={cn(sort === 'week' && 'text-ink')}>Week read</th>
+            <th>Streak</th>
+            <th className={cn(sort === 'xp' && 'text-ink')}>XP</th>
+            {sort === 'xp' ? <th className="pr-5">Change</th> : null}
           </tr>
         </thead>
         <tbody>
-          {rankRows.map((row) => {
-            const rowXp = row.you ? xp : row.xp
-            const items = row.you && marked ? row.items + 1 : row.items
+          {rows.map((row) => {
+            const you = row.userId === me.id
             return (
-              <tr key={row.rank} className={cn(columns, 'h-[51px] border-t border-line', row.you && 'border-transparent bg-hl')}>
-                <td className={cn(row.you ? 'font-semibold' : 'text-ink-2')}>{row.rank}</td>
-                <th scope="row" className="flex items-center gap-2.5 font-semibold">
-                  <Avatar
-                    src={row.who ? person(row.who).avatar : undefined}
-                    initials={initials(row.name)}
-                    size={26}
-                    ring={row.you ? 'var(--color-ink)' : undefined}
-                    className="text-[10px]"
-                  />
-                  <span className="truncate">{row.name}</span>
+              <tr key={row.userId} className={cn('h-[52px] border-t border-line', you && 'border-transparent bg-hl')}>
+                <td className={cn('pl-5', you ? 'font-semibold' : 'text-ink-2')}>{row.rank}</td>
+                <th scope="row" className="py-2 pr-3 font-semibold">
+                  <span className="flex items-center gap-2.5">
+                    <Avatar name={row.name} src={row.avatar} size={28} ring={you ? 'var(--color-ink)' : undefined} />
+                    {row.name}
+                    {you ? <span className="font-normal">(you)</span> : null}
+                  </span>
                 </th>
-                <td className="truncate">{row.department}</td>
-                <td>{items}</td>
-                <td>{row.streak} days</td>
-                <td className="font-semibold">{formatNumber(rowXp)}</td>
-                <td>
-                  <Change change={row.change} />
-                </td>
+                <td>{row.groupName ?? '–'}</td>
+                <td className={cn(sort === 'week' && 'font-semibold')}>Week {row.readWeek}</td>
+                <td>{plural(row.streak, 'day')}</td>
+                <td className={cn(sort === 'xp' && 'font-semibold')}>{formatNumber(row.xp)}</td>
+                {sort === 'xp' ? (
+                  <td className="pr-5">
+                    <Change change={row.change} />
+                  </td>
+                ) : null}
               </tr>
             )
           })}
         </tbody>
       </table>
+    </Card>
+  )
+}
+
+/** Mobile: the same rows, one line each. */
+export const RankList = ({ rows, sort }: BoardProps) => {
+  const me = useMe()
+  return (
+    <Card className="overflow-hidden">
+      <ol>
+        {rows.map((row, i) => {
+          const you = row.userId === me.id
+          return (
+            <li key={row.userId} className={cn('flex items-center gap-3 px-3.5 py-3', i > 0 && 'border-t border-line', you && 'bg-hl')}>
+              <span className="w-6 text-[15px] font-semibold text-ink-2">{row.rank}</span>
+              <Avatar name={row.name} src={row.avatar} size={38} ring={you ? 'var(--color-ink)' : undefined} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-semibold">{you ? 'You' : row.name}</span>
+                <span className="block text-[12px] text-ink-2">
+                  {sort === 'xp' ? `Read up to week ${row.readWeek}` : `${formatNumber(row.xp)} XP`} · {row.groupName ?? 'No group'}
+                </span>
+              </span>
+              <span className="text-right">
+                <span className="block text-[15px] font-semibold">{boardValue(row, sort)}</span>
+                {sort === 'xp' && row.change !== 0 ? (
+                  <span className="text-[12px]">
+                    <Change change={row.change} />
+                  </span>
+                ) : null}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
     </Card>
   )
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { CourseStatus, CourseSummary } from '#/hooks/useTerm'
+import type { CourseStatus, CourseSummary } from '#/hooks/study/useTerm'
 
 export type CourseFilter = 'all' | CourseStatus
 

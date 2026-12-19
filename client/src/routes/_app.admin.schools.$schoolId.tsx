@@ -3,4 +3,4 @@ import { AdminSchoolPage } from '#/pages/admin/AdminSchoolPage'
 
 const SchoolRoute = () => <AdminSchoolPage schoolId={Route.useParams().schoolId} />
 
-export const Route = createFileRoute('/admin/schools/$schoolId')({ component: SchoolRoute })
+export const Route = createFileRoute('/_app/admin/schools/$schoolId')({ component: SchoolRoute })

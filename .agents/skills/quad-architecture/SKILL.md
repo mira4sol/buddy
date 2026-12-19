@@ -1,6 +1,6 @@
 ---
 name: quad-architecture
-description: Quad's project tree, the layer rules for client and server, naming, import aliases, and the step-by-step checklist for adding a module, route, page or socket event. Read before creating, moving or wiring files.
+description: Quad's project tree, the layer rules for client and server, naming, import aliases, and the step-by-step checklist for adding a module, route or page. Read before creating, moving or wiring files.
 ---
 
 # Quad: architecture and project tree
@@ -11,38 +11,33 @@ description: Quad's project tree, the layer rules for client and server, naming,
 quad/
 ├── AGENTS.md                  # agent entry point (CLAUDE.md links here)
 ├── .agents/skills/            # skills (Antigravity, Cursor, Codex); .claude/skills links here
-├── client/                    # React app (Vite, TanStack Router, Tailwind 4)
-│   ├── .agents/skills/        # frontend-only skills (react-engineering); .claude/skills links here
+├── client/                    # React app (Vite, TanStack Router + Query, Tailwind 4)
+│   ├── .agents/skills/        # frontend-only skills (react-engineering)
+│   ├── vite.config.ts         # proxies /api to the server, so the session cookie is first-party
 │   └── src/
-│       ├── routes/            # TanStack file routes ONLY: thin, render a page; routeTree.gen.ts is generated
-│       ├── pages/             # one folder per screen (home/, courses/, course/, admin/, class/, join/, campus/, school/, department/, library/, ranks/, stars/, feed/, me/): <Screen>Page picks <Screen>Desktop or <Screen>Mobile; screen-only parts live beside them
-│       ├── components/        # shared UI: ui/ = base elements (Button, Card, Avatar, AvatarStack, ProgressBar, ProgressRing, Pill, Tag, Eyebrow, Stars …); layout/ = AppShell, Sidebar, BottomNav, ToastHost; invites/ = sign-up link form and list (admin and class consoles)
-│       ├── contexts/          # AuthContext, SocketContext
-│       ├── services/          # API calls per module: lms.service.ts, ranks.service.ts …
-│       ├── hooks/             # TanStack Query hooks per module, useSocket, usePushToTalk
-│       ├── store/             # Zustand stores (use<Thing>Store.ts): live and session state, toasts
-│       ├── lib/               # api client, socket client, formatters, date helpers
-│       ├── types/             # client-only types (API types come from shared/)
-│       ├── main.tsx  router.tsx  styles.css
-├── server/
-│   ├── .agents/skills/        # backend-only skills (express-engineering, database-engineering); .claude/skills links here
-│   ├── src/
-│   │   ├── routes/            # one file per module: lms.route.ts …  (Express Router, no logic)
-│   │   ├── controllers/       # request/response only: parse with zod, call service, send apiResponse
-│   │   ├── services/          # business logic; the ONLY layer that uses db/ and Redis
-│   │   ├── middlewares/       # auth, validate, rateLimit, errorHandler, notFound
-│   │   ├── db/                # schema.ts (Drizzle), index.ts (client), migrate.ts
-│   │   ├── jobs/              # BullMQ worker + scheduled jobs (worker.ts entry)
-│   │   ├── events/            # event names, publish helper, consumers per module
-│   │   ├── realtime/          # Socket.IO gateway, room helpers, socket auth
-│   │   ├── utils/             # api.helpers.ts, dto/ (zod schemas), constants/ (Env.ts), generate.ts
-│   │   ├── types/             # server-only types, express.d.ts augmentation
-│   │   ├── middlewares.ts     # registers global middleware in a safe order
-│   │   ├── routes.ts          # mounts every module router under /api/v1
-│   │   └── index.ts           # creates HTTP server + Socket.IO, starts listening
-│   ├── drizzle/               # generated migrations (never hand-edit)
-│   └── drizzle.config.ts
-└── shared/                    # (when added) zod schemas + inferred types + socket event types used by both sides
+│       ├── routes/            # TanStack file routes ONLY: thin; routeTree.gen.ts is generated
+│       │                      #   login, setup, join.$token are public; _app.* is everything behind sign-in
+│       ├── pages/             # one folder per screen (auth/, home/, courses/, course/, ranks/, stars/, feed/, me/, class/, admin/); screen-only parts live beside the page
+│       ├── components/        # shared UI: ui/ = base elements; layout/ = AppShell, Sidebar, BottomNav, loaders, error and message screens; invites/ = sign-up link form and list
+│       ├── services/          # one API call per function, per module: me, study, ranks, feed, classes, admin, auth
+│       ├── hooks/             # <module>/queries.ts = query keys + queryOptions; shared hooks (useAction, useToday …)
+│       ├── store/             # Zustand, UI state only: toasts, PDF viewer, the class an admin opened
+│       ├── lib/               # api client, query client, route guards, formatters
+│       ├── types/             # api.ts = what the API returns; ui.ts
+│       └── main.tsx  router.tsx  styles.css
+└── server/
+    ├── .agents/skills/        # backend-only skills (express-engineering, database-engineering)
+    ├── src/
+    │   ├── routes/            # <m>.route.ts: auth, me, feed, classes, admin, health (Express Router, no logic)
+    │   ├── controllers/       # <m>.controller.ts: read validated input, call a service, send apiResponse
+    │   ├── services/          # business logic; the ONLY layer that uses db/
+    │   ├── middlewares/       # auth (requireAuth and class roles), origin check, async handler, errors
+    │   ├── db/                # schema.ts, index.ts, migrate.ts, admin.ts, seed/
+    │   ├── utils/             # dto/ (zod schemas), constants/ (Env.ts, game.ts), errors, cookies, day (Lagos)
+    │   ├── app.ts             # builds the Express app; middlewares.ts and routes.ts plug into it
+    │   └── index.ts           # starts listening
+    ├── drizzle/               # generated migrations
+    └── scripts/               # test-api.ts (calls every endpoint), fake-google.ts
 ```
 
 Use existing folders. Create a new folder only when nothing above fits, and add it to this tree in the same change.
@@ -50,17 +45,17 @@ Use existing folders. Create a new folder only when nothing above fits, and add 
 ## Server layers
 
 ```
-request → middlewares (auth, validate) → routes/<m>.route.ts → controllers/<m>.controller.ts → services/<m>.service.ts → db / redis
+request → middlewares (auth, class role) → routes/<m>.route.ts → controllers/<m>.controller.ts → services/<m>.service.ts → db
 ```
 
 | Layer | Does | Never |
 | --- | --- | --- |
 | route | path + middleware + controller binding | logic, db calls |
 | controller | read validated input, call one service function, map result to `apiResponse` and status | queries, business rules |
-| service | business rules, transactions, queuing events | touch `req`/`res` |
-| db (Drizzle) | schema and typed queries | be imported outside services, jobs, events |
+| service | business rules, transactions | touch `req`/`res` |
+| db (Drizzle) | schema and typed queries | be imported outside services and `src/db` |
 
-Express 5 forwards rejected promises from async handlers to the error middleware: throw typed errors from services and let `middlewares/errorHandler.ts` map them to status codes. No `try/catch` just to re-throw.
+Express 5 forwards rejected promises from async handlers to the error middleware: throw typed errors from services and let `middlewares/errors.ts` map them to status codes. No `try/catch` just to re-throw.
 
 ## Client layers
 
@@ -69,45 +64,39 @@ routes/<path>.tsx → pages/<screen>/<Screen>Page.tsx → components/ + hooks/<m
 ```
 
 - Routes stay thin: `createFileRoute('/ranks')({ component: RanksPage })`, plus loaders/search-param validation.
-- Server data lives in TanStack Query (hooks/). Live socket data lives in store/. Never copy server data into a store.
+- Server data lives in TanStack Query (hooks/). Never copy it into a store. Change it through `useAction` (runs, toasts, refreshes) unless it needs an optimistic update (`useToggleItem`).
+- `_app.tsx` guards every signed-in route: no session → `/login`, setup not done → `/setup`. `_app.admin.tsx` and `_app.class.tsx` guard the consoles. The API enforces the same rules itself.
 - Components are presentational; data fetching happens in pages or hooks.
 - Desktop (Tailwind `lg`, 1024px+) uses the sidebar layout; below that the mobile layout with a bottom tab bar. `useIsDesktop()` picks one, so only one layout mounts.
-- Until the API exists, screens read sample data from `lib/sample-data.ts`; design images live in `public/img/`.
+- Loading: `PageSkeleton` while a route loads, `Skeleton` for parts, `Spinner` in buttons. Errors: `RouteError` with a retry. Empty lists: `EmptyState`.
+- No sample data anywhere: if the API lacks something, add it there.
 
 ## Naming
 
 | Thing | Pattern | Example |
 | --- | --- | --- |
-| server files | `<module>.<layer>.ts` | `lms.service.ts`, `lms.controller.ts`, `lms.route.ts`, `lms.dto.ts` |
-| client components | PascalCase file + named export | `UpNextCard.tsx` → `export const UpNextCard` |
-| hooks | `use<Thing>.ts` | `useCurrentWeek.ts` |
-| DB tables / columns | snake_case, plural tables | `lms_progress.completed_at` |
-| TS identifiers | camelCase values, PascalCase types | `currentWeek`, `CourseProgress` |
-| socket events | `<area>:<event>` | `presence:counts`, `voice:clip_created` |
-| domain events | `<module>.<past_tense>` | `lms.item_completed` |
+| server files | `<module>.<layer>.ts` | `feed.service.ts`, `feed.controller.ts`, `feed.route.ts`, `social.dto.ts` |
+| client components | PascalCase file + named export | `ThisWeekCard.tsx` → `export const ThisWeekCard` |
+| hooks | `use<Thing>.ts` | `useTerm.ts` |
+| DB tables / columns | snake_case, plural tables | `item_ticks.completed_at` |
+| TS identifiers | camelCase values, PascalCase types | `currentWeek`, `CourseSummary` |
+| error codes | SCREAMING_SNAKE | `INVITE_REQUIRED` |
 
 Imports: `@/…` on the server, `#/…` on the client. No deep relative paths (`../../../`).
 
-## Realtime and events (summary)
-
-- One Socket.IO gateway (`realtime/`) with the Redis adapter. Services publish to rooms through a helper; they never hold sockets.
-- Domain events are queued **after** the database commit (BullMQ). Consumers in `events/` must be idempotent (unique keys on `rewards`, `posts.source_id`).
-- Full event and room list: `quad-system-design`.
-
 ## Checklist: add a server module or endpoint
 
-1. Write the zod schemas in `utils/dto/<m>.dto.ts` (or `shared/` once it exists); infer types from them.
-2. Add tables/columns in `db/schema.ts` only if `quad-database` says it can't be derived; run `pnpm db:generate`.
+1. Write the zod schemas in `utils/dto/`; infer types from them.
+2. Add tables/columns in `db/schema.ts` only if `quad-database` says it can't be derived; run `npm run db:generate`.
 3. Service: `services/<m>.service.ts`, arrow-function exports, one function per use case.
 4. Controller: `controllers/<m>.controller.ts`, validate → call service → `apiResponse`.
-5. Route: `routes/<m>.route.ts`; mount it in `routes.ts` under `/api/v1/<m>`.
-6. If it changes live data, publish to the right socket room and/or queue a domain event.
-7. Add a targeted test or manual steps.
+5. Route: `routes/<m>.route.ts`; mount it in `routes.ts`.
+6. Call it in `scripts/test-api.ts`: the run fails while any route is untested. `npm run test:api` must pass.
 
 ## Checklist: add a client screen or feature
 
-1. Service functions in `services/<m>.service.ts` using the shared types.
-2. Query/mutation hooks in `hooks/<m>/`.
+1. The response type in `types/api.ts` and the call in `services/<m>.service.ts`.
+2. The query in `hooks/<m>/queries.ts`.
 3. Page in `pages/<screen>/`, composed of `components/`.
-4. Route file in `routes/`; run `pnpm generate-routes` if the plugin isn't running.
+4. Route file in `routes/`; run `npx tsr generate` if the plugin isn't running.
 5. Loading, empty and error states for every async view.

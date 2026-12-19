@@ -1,17 +1,17 @@
-import { term } from '#/lib/sample-courses'
-import { percent } from '#/lib/date'
+import { formatShortDay, percent } from '#/lib/date'
 import { cn } from '#/lib/cn'
+import { termName } from '#/lib/labels'
 import { ProgressRing } from '#/components/ui/ProgressRing'
-import type { useTerm } from '#/hooks/useTerm'
+import type { TermView } from '#/hooks/study/useTerm'
 
-type SemesterSummaryCardProps = { term: ReturnType<typeof useTerm>; className?: string }
+type SemesterSummaryCardProps = { term: TermView; className?: string }
 
 /** Dark strip on the Courses page: semester read, weeks, units, behind count. */
 export const SemesterSummaryCard = ({ term: t, className }: SemesterSummaryCardProps) => {
   const behind = t.summaries.filter((s) => s.status === 'behind').length
   const facts = [
     { label: 'Weeks done', value: `${t.weeksDone}/${t.weeksTotal}` },
-    { label: 'Courses', value: String(t.summaries.length) },
+    { label: 'Read up to', value: t.readWeek > 0 ? `Wk ${t.readWeek}` : '–' },
     { label: 'Units', value: String(t.totalUnits) },
     { label: 'Behind', value: String(behind) },
   ]
@@ -26,7 +26,9 @@ export const SemesterSummaryCard = ({ term: t, className }: SemesterSummaryCardP
         </ProgressRing>
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-[.06em] text-white/55">
-            {term.name} · Week {t.currentWeek} of {term.weeks}
+            {t.currentWeek > 0
+              ? `${termName(t)} · Week ${t.currentWeek} of ${t.weeks}`
+              : `${termName(t)} · Starts ${formatShortDay(t.startsOn)}`}
           </div>
           <div className="text-[20px] font-bold leading-6">{percent(t.termPct)} of the semester read</div>
         </div>

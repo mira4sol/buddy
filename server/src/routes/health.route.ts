@@ -1,12 +1,11 @@
-import express from 'express'
+import { Router } from 'express'
+import { handle } from '@/middlewares/handle'
+import { testDbConnection } from '@/db'
 
-
-const router = express.Router()
-
-router.get('/health', (req, res) => {
-  res.status(200).json({ status: 'active' })
-})
-
-export default router
-
-
+export const healthRoutes = Router().get(
+  '/',
+  handle({}, async () => {
+    await testDbConnection()
+    return { status: 'active' }
+  })
+)

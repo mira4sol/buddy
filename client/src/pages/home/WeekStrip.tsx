@@ -4,12 +4,12 @@ import { addDays, dayOfMonth, formatShortDay, weekdayIndex } from '#/lib/date'
 import { cn } from '#/lib/cn'
 import { BottomSheet } from '#/components/ui/BottomSheet'
 import { Card } from '#/components/ui/Card'
-import type { useTerm } from '#/hooks/useTerm'
+import type { TermView } from '#/hooks/study/useTerm'
 import { StudyCalendar } from './StudyCalendar'
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
-type WeekStripProps = { term: ReturnType<typeof useTerm>; className?: string }
+type WeekStripProps = { term: TermView; className?: string }
 
 /** Mobile: this week's seven days with study days filled. Tap for the month. */
 export const WeekStrip = ({ term: t, className }: WeekStripProps) => {
@@ -21,7 +21,7 @@ export const WeekStrip = ({ term: t, className }: WeekStripProps) => {
       <Card className={cn('p-4', className)}>
         <div className="flex items-center justify-between">
           <div className="text-[13px] font-semibold">
-            Week {t.currentWeek}
+            {t.currentWeek > 0 ? `Week ${t.currentWeek}` : `Starts ${formatShortDay(t.startsOn)}`}
             <span className="font-normal text-ink-2">
               {' '}
               · {formatShortDay(days[0])} – {formatShortDay(days[6])}
@@ -58,13 +58,7 @@ export const WeekStrip = ({ term: t, className }: WeekStripProps) => {
         </ol>
       </Card>
       <BottomSheet open={open} onClose={() => setOpen(false)} title="Study calendar">
-        <StudyCalendar
-          today={t.today}
-          currentWeek={t.currentWeek}
-          activeDays={t.activeDays}
-          streak={t.streak}
-          className="shadow-none"
-        />
+        <StudyCalendar term={t} className="shadow-none" />
       </BottomSheet>
     </>
   )

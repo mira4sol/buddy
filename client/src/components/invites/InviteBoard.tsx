@@ -1,29 +1,39 @@
-import { Ban, CalendarClock, Copy, Link2, Users } from 'lucide-react'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { Ban, CalendarClock, Copy, Link2, ShieldCheck, Users } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '#/lib/cn'
 import { formatDaysAgo, formatShortDay } from '#/lib/date'
-import { inviteStatus, inviteUrl, inviteUses } from '#/lib/invites'
-import { adminUsers } from '#/lib/sample-admin'
+import { inviteUrl } from '#/lib/links'
+import { adminQueries } from '#/hooks/admin/queries'
+import { classQueries } from '#/hooks/classes/queries'
+import { useAction } from '#/hooks/useAction'
 import { useToday } from '#/hooks/useToday'
-import { useInviteStore } from '#/store/useInviteStore'
-import { useToastStore } from '#/store/useToastStore'
-import { buttonClass } from '#/components/ui/Button'
+import { revokeAdminInvite } from '#/services/admin.service'
+import { revokeInvite } from '#/services/classes.service'
+import { Button } from '#/components/ui/Button'
 import { Card } from '#/components/ui/Card'
+import { ConfirmButton } from '#/components/ui/ConfirmButton'
 import { SegmentedControl } from '#/components/ui/SegmentedControl'
 import { Tag } from '#/components/ui/Tag'
-import type { InviteLink, InviteStatus } from '#/types/study'
+import type { InviteLink, InviteStatus } from '#/types/api'
+import type React from 'react'
 import { CreateInviteCard } from './CreateInviteCard'
 import { useCopyLink } from './useCopyLink'
 
 type StatusFilter = 'all' | InviteStatus
 
-const statusLabel: Record<InviteStatus, string> = { active: 'Active', expired: 'Expired', revoked: 'Revoked' }
+const statusLabel: Record<InviteStatus, string> = {
+  active: 'Active',
+  used: 'Used',
+  expired: 'Expired',
+  revoked: 'Revoked',
+}
 
 const StatusTag = ({ status }: { status: InviteStatus }) => (
   <Tag
     className={cn(
       status === 'active' && 'bg-hl text-ink',
-      status === 'expired' && 'bg-surface-2 text-ink-2',
+      (status === 'used' || status === 'expired') && 'bg-surface-2 text-ink-2',
       status === 'revoked' && 'bg-behind-soft text-behind',
     )}
   >
@@ -32,39 +42,50 @@ const StatusTag = ({ status }: { status: InviteStatus }) => (
 )
 
 const InviteRow = ({ invite, today }: { invite: InviteLink; today: string }) => {
-  const revoke = useInviteStore((s) => s.revoke)
-  const show = useToastStore((s) => s.show)
   const copy = useCopyLink()
-  const [confirming, setConfirming] = useState(false)
-  const status = inviteStatus(invite, today)
-  const uses = inviteUses(invite, adminUsers)
+  const isAdminInvite = invite.kind === 'admin'
+  const revoke = useAction(
+    () => (isAdminInvite ? revokeAdminInvite(invite.id) : revokeInvite(invite.classId ?? '', invite.id)),
+    () => ({ title: 'Link revoked', sub: `${invite.label}. Existing accounts keep working.` }),
+  )
+  const { status, uses } = invite
   const live = status === 'active'
+  const Icon = isAdminInvite ? ShieldCheck : Link2
 
   const expiryText =
     status === 'revoked' && invite.revokedDay
       ? `Revoked ${formatShortDay(invite.revokedDay)}`
-      : invite.expiresDay === null
-        ? 'Never expires'
-        : `${status === 'expired' ? 'Expired' : 'Expires'} ${formatShortDay(invite.expiresDay)}`
+      : status === 'used'
+        ? 'Claimed'
+        : invite.expiresOn === null
+          ? 'Never expires'
+          : `${status === 'expired' ? 'Expired' : 'Expires'} ${formatShortDay(invite.expiresOn)}`
+
+  const subtitle = isAdminInvite
+    ? `App admin · ${invite.email ?? ''}`
+    : `${invite.department ?? ''} · ${invite.className ?? ''}`
 
   return (
     <li className={cn('rounded-[20px] bg-surface p-4 shadow-card lg:p-5', !live && 'opacity-75')}>
       <div className="flex items-start gap-3">
         <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-xl', live ? 'bg-ink text-hl' : 'bg-surface-2 text-ink-3')}>
-          <Link2 size={18} />
+          <Icon size={18} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[15px] font-semibold">{invite.label}</span>
+            {isAdminInvite ? (
+              <Tag tone="ink" className="text-hl">
+                Admin
+              </Tag>
+            ) : null}
             <StatusTag status={status} />
           </div>
-          <div className="mt-0.5 text-[12px] text-ink-2">
-            {invite.programme}
-          </div>
+          <div className="mt-0.5 text-[12px] text-ink-2">{subtitle}</div>
         </div>
         <div className="hidden shrink-0 text-right sm:block">
           <div className="text-[20px] font-bold leading-6">{uses}</div>
-          <div className="text-[11px] text-ink-2">joined</div>
+          <div className="text-[11px] text-ink-2">{isAdminInvite ? 'claimed' : 'joined'}</div>
         </div>
       </div>
 
@@ -77,39 +98,20 @@ const InviteRow = ({ invite, today }: { invite: InviteLink; today: string }) => 
           <CalendarClock size={14} /> {expiryText}
         </span>
         <span className="flex items-center gap-1.5 text-[12px] text-ink-2 sm:hidden">
-          <Users size={14} /> {uses} joined
+          <Users size={14} /> {uses} {isAdminInvite ? 'claimed' : 'joined'}
         </span>
         <span className="text-[12px] text-ink-3">
-          Made by {invite.createdBy} {formatDaysAgo(invite.createdDay, today)}
+          Made {invite.createdBy ? `by ${invite.createdBy} ` : ''}{formatDaysAgo(invite.createdDay, today)}
         </span>
         <span className="ml-auto flex gap-2">
-          {live && !confirming ? (
+          {live ? (
             <>
-              <button type="button" onClick={() => setConfirming(true)} className={buttonClass({ variant: 'outline', size: 'sm' })}>
+              <ConfirmButton question="Stop new sign-ups?" confirmLabel="Revoke" pending={revoke.isPending} onConfirm={() => revoke.mutate()}>
                 <Ban size={14} /> Revoke
-              </button>
-              <button type="button" onClick={() => void copy(invite.token, invite.label)} className={buttonClass({ variant: 'ink', size: 'sm' })}>
+              </ConfirmButton>
+              <Button size="sm" onClick={() => void copy(invite.token, invite.label)}>
                 <Copy size={14} /> Copy link
-              </button>
-            </>
-          ) : null}
-          {confirming ? (
-            <>
-              <span className="self-center text-[12px] font-semibold text-behind">Stop new sign-ups?</span>
-              <button type="button" onClick={() => setConfirming(false)} className={buttonClass({ variant: 'outline', size: 'sm' })}>
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  revoke(invite.token)
-                  setConfirming(false)
-                  show({ title: 'Link revoked', sub: `${invite.label}. Existing accounts keep working.` })
-                }}
-                className={buttonClass({ variant: 'behind', size: 'sm' })}
-              >
-                Revoke
-              </button>
+              </Button>
             </>
           ) : null}
         </span>
@@ -118,53 +120,65 @@ const InviteRow = ({ invite, today }: { invite: InviteLink; today: string }) => 
   )
 }
 
-type InviteBoardProps = {
-  /** Only this class's links, and new links are for it. Every department when left out. */
-  department?: string
-}
+type BoardProps = { title: string; invites: Array<InviteLink>; form: React.ReactNode; showUsed?: boolean }
 
-/** Sign-up links with the form that makes them, shared by the admin and class consoles. */
-export const InviteBoard = ({ department }: InviteBoardProps) => {
+const Board = ({ title, invites, form, showUsed = false }: BoardProps) => {
   const today = useToday()
-  const allInvites = useInviteStore((s) => s.invites)
-  const invites = department ? allInvites.filter((i) => i.department === department) : allInvites
   const [filter, setFilter] = useState<StatusFilter>('all')
-  const count = (f: StatusFilter) => (f === 'all' ? invites.length : invites.filter((i) => inviteStatus(i, today) === f).length)
-  const options = (['all', 'active', 'expired', 'revoked'] as Array<StatusFilter>).map((value) => ({
+  const matching = (f: StatusFilter) => (f === 'all' ? invites : invites.filter((i) => i.status === f))
+  const filterValues: Array<StatusFilter> = showUsed
+    ? ['all', 'active', 'used', 'expired', 'revoked']
+    : ['all', 'active', 'expired', 'revoked']
+  const options = filterValues.map((value) => ({
     value,
-    label: `${value === 'all' ? 'All' : statusLabel[value]} ${count(value)}`,
+    label: `${value === 'all' ? 'All' : statusLabel[value]} ${matching(value).length}`,
   }))
-  const visible = invites.filter((i) => filter === 'all' || inviteStatus(i, today) === filter)
+  const visible = matching(filter)
 
   return (
     <div className="grid items-start gap-4 lg:gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
-      <div className="xl:sticky xl:top-7">
-        <CreateInviteCard key={department} today={today} department={department} />
-      </div>
+      <div className="xl:sticky xl:top-7">{form}</div>
       <section aria-labelledby="links-heading" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="links-heading" className="text-[20px] font-semibold">
-            {department ? 'Class links' : 'Your links'}
+            {title}
           </h2>
           <SegmentedControl
             label="Link status"
             options={options}
             value={filter}
             onChange={setFilter}
-            className="w-full sm:w-[400px]"
+            className="w-full sm:w-[440px]"
             itemClassName="whitespace-nowrap text-[12px]"
           />
         </div>
         {visible.length === 0 ? (
-          <Card className="p-10 text-center text-[14px] text-ink-2">No links here.</Card>
+          <Card className="p-10 text-center text-[14px] text-ink-2">
+            {invites.length === 0 ? 'No links yet. Generate the first one and share it with the class.' : 'No links here.'}
+          </Card>
         ) : (
           <ul className="flex flex-col gap-3">
             {visible.map((invite) => (
-              <InviteRow key={invite.token} invite={invite} today={today} />
+              <InviteRow key={invite.id} invite={invite} today={today} />
             ))}
           </ul>
         )}
       </section>
     </div>
   )
+}
+
+/** One class's sign-up links (class console). */
+export const InviteBoard = ({ classId }: { classId: string }) => {
+  const today = useToday()
+  const { data } = useSuspenseQuery(classQueries.invites(classId))
+  return <Board title="Class links" invites={data} form={<CreateInviteCard today={today} target={{ classId }} />} />
+}
+
+/** Every class and admin link (admin console). */
+export const AllInvitesBoard = () => {
+  const today = useToday()
+  const { data } = useSuspenseQuery(adminQueries.invites())
+  const { data: schools } = useSuspenseQuery(adminQueries.academic())
+  return <Board title="All links" invites={data} showUsed form={<CreateInviteCard today={today} target={{ schools }} />} />
 }

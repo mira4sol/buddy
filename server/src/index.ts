@@ -1,28 +1,33 @@
-import express from 'express'
 import http from 'http'
-import { injectMiddleware } from './middlewares'
-import { injectRoutes } from './routes'
+import { createApp } from './app'
+import { closeDbConnection, testDbConnection } from './db'
 import { Env } from './utils/constants/Env'
+import { logger } from './utils/logger'
 
-const app = express()
-injectMiddleware(app)
+const server = http.createServer(createApp())
 
-// Create HTTP server for Socket.IO
-const server = http.createServer(app)
+const shutDown = (signal: string) => {
+  logger.info(`${signal}: shutting down`)
+  // Don't wait forever for a stuck connection.
+  setTimeout(() => process.exit(1), 10_000).unref()
+  server.close(() => {
+    void closeDbConnection().finally(() => process.exit(0))
+  })
+}
 
-// Use the routes
-injectRoutes(app)
+const start = async () => {
+  await testDbConnection()
+  server.listen(Env.PORT, () => logger.info(`Quad API listening on http://localhost:${Env.PORT}`))
+}
 
-// Start the Express server.
-const PORT = Env.PORT
+process.once('SIGTERM', shutDown)
+process.once('SIGINT', shutDown)
+process.on('unhandledRejection', (error) => {
+  logger.error('Unhandled rejection', error)
+  process.exit(1)
+})
 
-  ; (async function startServer() {
-    // test db connecetion
-    //
-
-    // Use the HTTP server instead of app.listen
-    server.listen(PORT, () => {
-      console.log(`Server listening on port ${PORT}`)
-      console.log(`Server started at: ${new Date().toISOString()}`)
-    })
-  })()
+start().catch((error: unknown) => {
+  logger.error('The API could not start', error)
+  process.exit(1)
+})

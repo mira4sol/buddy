@@ -1,28 +1,28 @@
 import { Check } from 'lucide-react'
 import { cn } from '#/lib/cn'
-import type { StudyGroup } from '#/types/study'
+import { plural } from '#/lib/labels'
+import type { StudyGroup } from '#/types/api'
 
 type GroupPickerProps = {
   groups: Array<StudyGroup>
-  /** Members per group id. */
-  counts: Record<string, number>
   value: string | null
   onChange: (id: string) => void
+  /** The form was sent without a choice. */
+  missing?: boolean
 }
 
 /** Radio tiles for the study group a new student was assigned to. */
-export const GroupPicker = ({ groups, counts, value, onChange }: GroupPickerProps) => (
+export const GroupPicker = ({ groups, value, onChange, missing = false }: GroupPickerProps) => (
   <fieldset>
     <legend className="mb-2 text-[13px] font-semibold">
       Your study group
       <span className="block text-[12px] font-normal text-ink-2">
-        Pick the group your class assigned you. It is your team for ranks and team matches.
+        Pick the one your class assigned you. It’s your team on the board, and only an admin can change it later.
       </span>
     </legend>
     <div className="grid grid-cols-2 gap-2">
       {groups.map((group) => {
         const selected = value === group.id
-        const members = counts[group.id] ?? 0
         return (
           <label
             key={group.id}
@@ -42,7 +42,7 @@ export const GroupPicker = ({ groups, counts, value, onChange }: GroupPickerProp
             />
             <span className="truncate pr-6 text-[14px] font-semibold">{group.name}</span>
             <span className="text-[11px] text-ink-2">
-              {members} {members === 1 ? 'member' : 'members'}
+              {plural(group.members, 'member')}
             </span>
             <span
               className={cn(
@@ -56,5 +56,10 @@ export const GroupPicker = ({ groups, counts, value, onChange }: GroupPickerProp
         )
       })}
     </div>
+    {missing ? (
+      <p role="alert" className="mt-2 text-[12px] font-medium text-behind">
+        Pick your study group to continue.
+      </p>
+    ) : null}
   </fieldset>
 )

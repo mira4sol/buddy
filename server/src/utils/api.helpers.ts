@@ -1,13 +1,7 @@
-import { ApiResponseInterface } from '@/types'
+import type { ApiResponseInterface } from '@/types'
 
-export const apiResponse = <D = any>(
+export const apiResponse = <D = undefined>(
   success: boolean,
   message: string,
   data?: D
-): ApiResponseInterface<D> => {
-  return {
-    success,
-    message,
-    data,
-  }
-}
+): ApiResponseInterface<D> => ({ success, message, data })

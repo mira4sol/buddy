@@ -1,7 +1,10 @@
+import type { Auth } from '@/services/session.service'
+
 declare global {
   namespace Express {
     interface Request {
-      // user?: User;
+      /** Set by requireAuth. */
+      auth?: Auth
     }
   }
 }

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { Toast } from '#/types/study'
+import type { Toast } from '#/types/ui'
 
 const TOAST_MS = 2600
 /** Toasts with a button (Undo) stay longer so there is time to press it. */

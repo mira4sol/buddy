@@ -1,70 +1,125 @@
 import { ChevronDown, ClipboardCheck, FileDown, FileText, Pencil, Plus, Trash2, Video } from 'lucide-react'
 import { useState } from 'react'
-import { isUntitled, isValidLink } from '#/lib/catalog'
 import { cn } from '#/lib/cn'
-import { weekItems } from '#/lib/lectures'
-import { UNTITLED_WEEK } from '#/store/useCatalogStore'
-import { buttonClass } from '#/components/ui/Button'
+import { unlinkedIn } from '#/lib/courseHealth'
+import { plural, shortCode } from '#/lib/labels'
+import { isValidLink } from '#/lib/links'
+import { MAX_XP } from '#/lib/xp'
+import { useAction } from '#/hooks/useAction'
+import { saveWeek } from '#/services/classes.service'
+import { Button } from '#/components/ui/Button'
+import { FieldError } from '#/components/ui/FieldError'
 import { IconButton } from '#/components/ui/IconButton'
 import { controlClass, fieldClass } from '#/components/ui/formStyles'
-import type { CourseWeek, Lecture, LectureKind, LectureLinks } from '#/types/study'
+import type { Assessment, Course, CourseWeek, Lecture, LectureKind, WeekInput, XpSettings } from '#/types/api'
 
-/** A week has at most this many lectures. */
-const MAX_LECTURES = 3
+// The API enforces the same limits.
+const MAX_LECTURES = 8
+const MAX_ASSESSMENTS = 4
 
-type LinkDraft = { kind: LectureKind; url: string; pdf_url: string; pdf_file_url: string }
-type LectureDraft = LinkDraft & { title: string }
-type AssessmentDraft = { on: boolean; title: string; url: string }
-type Draft = { title: string; lectures: Array<LectureDraft>; link: LinkDraft; assessment: AssessmentDraft }
-
-const linkDraft = (links: LectureLinks, kind: LectureKind | undefined): LinkDraft => ({
-  kind: kind ?? 'video_lecture',
-  url: links.url ?? '',
-  pdf_url: links.pdf_url ?? '',
-  pdf_file_url: links.pdf_file_url ?? '',
-})
-
-const toDraft = (week: CourseWeek, n: number): Draft => ({
-  assessment: week.assessment
-    ? { on: true, title: week.assessment.title, url: week.assessment.url ?? '' }
-    : { on: false, title: `Assessment ${n}`, url: '' },
-  title: week.title === UNTITLED_WEEK ? '' : week.title,
-  lectures: week.lectures.map((l) => ({ title: l.title, ...linkDraft(l, l.kind) })),
-  link: linkDraft(week, week.kind),
-})
-
-const toLinks = (d: LinkDraft): LectureLinks => ({
-  url: d.url.trim() || null,
-  pdf_url: d.pdf_url.trim() || null,
-  pdf_file_url: d.pdf_file_url.trim() || null,
-})
-
-const fromDraft = (d: Draft): CourseWeek => {
-  const lectures: Array<Lecture> = d.lectures.map((l) => ({ title: l.title.trim(), kind: l.kind, ...toLinks(l) }))
-  const assessment = d.assessment.on ? { title: d.assessment.title.trim(), url: d.assessment.url.trim() || null } : null
-  // A week with lectures keeps links on each lecture; a title-only week keeps them on itself.
-  return lectures.length > 0
-    ? { title: d.title.trim(), lectures, assessment }
-    : { title: d.title.trim(), kind: d.link.kind, ...toLinks(d.link), lectures, assessment }
+const kindLabel: Record<LectureKind, string> = {
+  video_lecture: 'Video lecture',
+  interactive_learning: 'Interactive',
+  lab: 'Lab',
+  simulation: 'Simulation',
+  pdf: 'Reading (PDF)',
 }
+
+/** Inputs hold strings; `key` keeps React rows stable while new ones have no id yet. */
+type LectureDraft = { key: string; id?: string; title: string; kind: LectureKind; url: string; pdfUrl: string; pdfFileUrl: string }
+type AssessmentDraft = { key: string; id?: string; title: string; url: string; xp: string }
+type Draft = { title: string; xp: string; lectures: Array<LectureDraft>; assessments: Array<AssessmentDraft> }
+
+const lectureDraft = (l?: Lecture): LectureDraft => ({
+  key: l?.id ?? crypto.randomUUID(),
+  id: l?.id,
+  title: l?.title ?? '',
+  kind: l?.kind ?? 'video_lecture',
+  url: l?.url ?? '',
+  pdfUrl: l?.pdfUrl ?? '',
+  pdfFileUrl: l?.pdfFileUrl ?? '',
+})
+
+const assessmentDraft = (a: Assessment | { title: string }): AssessmentDraft => ({
+  key: 'id' in a ? a.id : crypto.randomUUID(),
+  id: 'id' in a ? a.id : undefined,
+  title: a.title,
+  url: 'url' in a ? (a.url ?? '') : '',
+  xp: 'xp' in a ? (a.xp?.toString() ?? '') : '',
+})
+
+const toDraft = (week: CourseWeek): Draft => ({
+  title: week.title ?? '',
+  xp: week.xp?.toString() ?? '',
+  lectures: week.lectures.length > 0 ? week.lectures.map(lectureDraft) : [lectureDraft()],
+  assessments: week.assessments.map(assessmentDraft),
+})
+
+const orNull = (value: string) => value.trim() || null
+const xpOrNull = (value: string) => (value.trim() === '' ? null : Number(value))
+
+const toInput = (d: Draft): WeekInput => ({
+  title: d.title.trim(),
+  xp: xpOrNull(d.xp),
+  lectures: d.lectures.map((l) => ({
+    id: l.id,
+    title: orNull(l.title),
+    kind: l.kind,
+    url: orNull(l.url),
+    pdfUrl: orNull(l.pdfUrl),
+    pdfFileUrl: orNull(l.pdfFileUrl),
+  })),
+  assessments: d.assessments.map((a) => ({ id: a.id, title: a.title.trim(), url: orNull(a.url), xp: xpOrNull(a.xp) })),
+})
 
 const LINK_FIELDS = [
   { key: 'url', label: 'Lecture (LMS)', icon: Video, placeholder: 'https://lms.miva.university/mod/…' },
-  { key: 'pdf_url', label: 'LMS PDF page', icon: FileText, placeholder: 'https://lms.miva.university/mod/…' },
-  { key: 'pdf_file_url', label: 'PDF file', icon: FileDown, placeholder: 'https://…/lecture.pdf' },
+  { key: 'pdfUrl', label: 'LMS PDF page', icon: FileText, placeholder: 'https://lms.miva.university/mod/…' },
+  { key: 'pdfFileUrl', label: 'PDF file', icon: FileDown, placeholder: 'https://…/lecture.pdf' },
 ] as const
 
-const LinkFields = ({ value, onChange }: { value: LinkDraft; onChange: (next: LinkDraft) => void }) => (
+const xpIsValid = (value: string) => {
+  const n = xpOrNull(value)
+  return n === null || (Number.isInteger(n) && n >= 0 && n <= MAX_XP)
+}
+
+const draftIsValid = (d: Draft) =>
+  d.title.trim() !== '' &&
+  xpIsValid(d.xp) &&
+  // One lecture may go without a topic: the week's title is the topic.
+  (d.lectures.length === 1 || d.lectures.every((l) => l.title.trim() !== '')) &&
+  d.lectures.every((l) => LINK_FIELDS.every(({ key }) => isValidLink(l[key].trim()))) &&
+  d.assessments.every((a) => a.title.trim() !== '' && isValidLink(a.url.trim()) && xpIsValid(a.xp))
+
+type XpFieldProps = { label: string; value: string; fallback: number; onChange: (value: string) => void }
+
+const XpField = ({ label, value, fallback, onChange }: XpFieldProps) => (
+  <label className={fieldClass}>
+    {label}
+    <input
+      type="number"
+      min={0}
+      max={MAX_XP}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={`${fallback} (class setting)`}
+      aria-invalid={!xpIsValid(value)}
+      className={controlClass}
+    />
+    <FieldError message={xpIsValid(value) ? null : `A whole number up to ${MAX_XP}.`} />
+  </label>
+)
+
+const LectureFields = ({ value, onChange }: { value: LectureDraft; onChange: (next: LectureDraft) => void }) => (
   <div className="grid gap-2.5 md:grid-cols-[150px_repeat(3,minmax(0,1fr))]">
     <label className={fieldClass}>
       Kind
-      <select
-        value={value.kind}
-        onChange={(e) => onChange({ ...value, kind: e.target.value as LectureKind })}
-        className={controlClass}
-      >
-        <option value="video_lecture">Video lecture</option>
-        <option value="interactive_learning">Interactive</option>
+      <select value={value.kind} onChange={(e) => onChange({ ...value, kind: e.target.value as LectureKind })} className={controlClass}>
+        {Object.entries(kindLabel).map(([kind, label]) => (
+          <option key={kind} value={kind}>
+            {label}
+          </option>
+        ))}
       </select>
     </label>
     {LINK_FIELDS.map(({ key, label, icon: Icon, placeholder }) => {
@@ -83,42 +138,182 @@ const LinkFields = ({ value, onChange }: { value: LinkDraft; onChange: (next: Li
             aria-invalid={bad}
             className={controlClass}
           />
-          {bad ? <span className="font-medium text-behind">Use a full https:// link.</span> : null}
+          <FieldError message={bad ? 'Use a full https:// link.' : null} />
         </label>
       )
     })}
   </div>
 )
 
-const draftIsValid = (d: Draft) =>
-  d.title.trim().length > 0 &&
-  d.lectures.every((l) => l.title.trim().length > 0) &&
-  (!d.assessment.on || (d.assessment.title.trim().length > 0 && isValidLink(d.assessment.url.trim()))) &&
-  [d.link, ...d.lectures].every((l) => LINK_FIELDS.every(({ key }) => isValidLink(l[key].trim())))
-
-type WeekEditorProps = {
+type WeekFormProps = {
+  initial: Draft
   week: number
-  data: CourseWeek
-  /** Which assessment of the course this would be (1 for the first). */
-  assessmentNumber: number
-  isCurrent: boolean
-  onSave: (data: CourseWeek) => void
+  /** The number the next assessment of this course would get. */
+  nextAssessment: number
+  defaults: XpSettings
+  pending: boolean
+  onSave: (input: WeekInput) => void
+  onCancel: () => void
 }
 
-/** One teaching week: a summary row that opens into its title, lectures and links. */
-export const WeekEditor = ({ week, data, assessmentNumber, isCurrent, onSave }: WeekEditorProps) => {
-  const [draft, setDraft] = useState<Draft | null>(null)
+const WeekForm = ({ initial, week, nextAssessment, defaults, pending, onSave, onCancel }: WeekFormProps) => {
+  const [draft, setDraft] = useState(initial)
   const [tried, setTried] = useState(false)
-  const untitled = isUntitled(data, UNTITLED_WEEK)
-  const items = weekItems(data)
-  const unlinked = items.filter((_, i) => !(data.lectures.length > 0 ? data.lectures[i].url : data.url)).length
+  const { lectures, assessments } = draft
+  const setLecture = (next: LectureDraft) => setDraft({ ...draft, lectures: lectures.map((l) => (l.key === next.key ? next : l)) })
+  const setAssessment = (next: AssessmentDraft) =>
+    setDraft({ ...draft, assessments: assessments.map((a) => (a.key === next.key ? next : a)) })
+  const topicMissing = (l: LectureDraft) => tried && lectures.length > 1 && !l.title.trim()
 
-  const close = () => {
-    setDraft(null)
-    setTried(false)
-  }
-  const setLecture = (i: number, next: LectureDraft) =>
-    setDraft((d) => (d ? { ...d, lectures: d.lectures.map((l, j) => (j === i ? next : l)) } : d))
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault()
+        setTried(true)
+        if (draftIsValid(draft)) onSave(toInput(draft))
+      }}
+      className="flex flex-col gap-4 border-t border-line p-3.5 lg:p-5"
+    >
+      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_200px]">
+        <label className={fieldClass}>
+          Week title
+          <input
+            value={draft.title}
+            onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+            placeholder="e.g. Measures of dispersion"
+            maxLength={200}
+            aria-invalid={tried && !draft.title.trim()}
+            className={controlClass}
+            autoFocus
+          />
+          <FieldError message={tried && !draft.title.trim() ? 'Every week needs a title.' : null} />
+        </label>
+        <XpField label="XP for finishing it" value={draft.xp} fallback={defaults.weekXp} onChange={(xp) => setDraft({ ...draft, xp })} />
+      </div>
+
+      <ol className="flex flex-col gap-3">
+        {lectures.map((lecture, i) => (
+          <li key={lecture.key} className="rounded-2xl bg-paper p-3.5">
+            <div className="mb-2.5 flex items-end gap-2">
+              <label className={`${fieldClass} flex-1`}>
+                Lecture {i + 1} topic{lectures.length === 1 ? ' (optional: the week title is used)' : ''}
+                <input
+                  value={lecture.title}
+                  onChange={(e) => setLecture({ ...lecture, title: e.target.value })}
+                  placeholder="e.g. Variance and standard deviation"
+                  maxLength={300}
+                  aria-invalid={topicMissing(lecture)}
+                  className={controlClass}
+                />
+              </label>
+              {lectures.length > 1 ? (
+                <IconButton
+                  label={`Remove lecture ${i + 1}`}
+                  size={44}
+                  onClick={() => setDraft({ ...draft, lectures: lectures.filter((l) => l.key !== lecture.key) })}
+                >
+                  <Trash2 size={16} />
+                </IconButton>
+              ) : null}
+            </div>
+            <LectureFields value={lecture} onChange={setLecture} />
+          </li>
+        ))}
+      </ol>
+
+      {assessments.map((a) => (
+        <div key={a.key} className="rounded-2xl border border-dashed border-ink bg-hl-soft p-3.5">
+          <div className="mb-2.5 flex items-center gap-2 text-[13px] font-semibold">
+            <ClipboardCheck size={16} /> <span className="flex-1">Assessment after week {week}</span>
+            <IconButton
+              label={`Remove ${a.title || 'assessment'}`}
+              size={34}
+              onClick={() => setDraft({ ...draft, assessments: assessments.filter((x) => x.key !== a.key) })}
+            >
+              <Trash2 size={14} />
+            </IconButton>
+          </div>
+          <div className="grid gap-2.5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_200px]">
+            <label className={fieldClass}>
+              Name
+              <input
+                value={a.title}
+                onChange={(e) => setAssessment({ ...a, title: e.target.value })}
+                maxLength={160}
+                aria-invalid={tried && !a.title.trim()}
+                className={controlClass}
+              />
+            </label>
+            <label className={fieldClass}>
+              Quiz or assignment (LMS)
+              <input
+                type="url"
+                inputMode="url"
+                value={a.url}
+                onChange={(e) => setAssessment({ ...a, url: e.target.value })}
+                placeholder="https://lms.miva.university/mod/quiz/…"
+                aria-invalid={!isValidLink(a.url.trim())}
+                className={controlClass}
+              />
+              <FieldError message={isValidLink(a.url.trim()) ? null : 'Use a full https:// link.'} />
+            </label>
+            <XpField label="XP for doing it" value={a.xp} fallback={defaults.assessmentXp} onChange={(xp) => setAssessment({ ...a, xp })} />
+          </div>
+        </div>
+      ))}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="soft"
+          size="sm"
+          disabled={lectures.length >= MAX_LECTURES}
+          onClick={() => setDraft({ ...draft, lectures: [...lectures, lectureDraft()] })}
+          className="disabled:opacity-40"
+        >
+          <Plus size={14} /> Add lecture
+        </Button>
+        <Button
+          variant="soft"
+          size="sm"
+          disabled={assessments.length >= MAX_ASSESSMENTS}
+          onClick={() =>
+            setDraft({ ...draft, assessments: [...assessments, assessmentDraft({ title: `Assessment ${nextAssessment + assessments.length}` })] })
+          }
+          className="disabled:opacity-40"
+        >
+          <Plus size={14} /> Add assessment
+        </Button>
+        <span className="ml-auto flex gap-2">
+          <Button variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={pending} className="disabled:opacity-60">
+            {pending ? 'Saving…' : `Save week ${week}`}
+          </Button>
+        </span>
+      </div>
+      {tried && !draftIsValid(draft) ? (
+        <p role="alert" className="text-[12px] font-medium text-behind">
+          Fix the highlighted fields to save.
+        </p>
+      ) : null}
+    </form>
+  )
+}
+
+type WeekEditorProps = { classId: string; course: Course; week: CourseWeek; isCurrent: boolean; defaults: XpSettings }
+
+/** One teaching week: a summary row that opens into its title, lectures, assessments, links and XP. */
+export const WeekEditor = ({ classId, course, week, isCurrent, defaults }: WeekEditorProps) => {
+  const n = week.week
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const save = useAction(
+    (input: WeekInput) => saveWeek(classId, course.id, n, input),
+    (_course, input) => ({ title: `Week ${n} saved`, sub: `${shortCode(course.code)} · ${input.title}` }),
+  )
+  const unlinked = unlinkedIn(week)
+  const before = course.weeks.filter((w) => w.week < n).reduce((sum, w) => sum + w.assessments.length, 0)
 
   return (
     <li className={cn('rounded-[20px] bg-surface shadow-card', draft && 'ring-1 ring-ink')}>
@@ -130,177 +325,56 @@ export const WeekEditor = ({ week, data, assessmentNumber, isCurrent, onSave }: 
           )}
         >
           <span className="text-[9px] font-semibold uppercase tracking-[.06em]">Wk</span>
-          {week}
+          {n}
         </span>
         <span className="min-w-0 flex-1">
-          <span className={cn('block truncate text-[15px] font-semibold', untitled && 'font-medium italic text-ink-3')}>
-            {untitled ? 'No title yet' : data.title}
+          <span className={cn('block truncate text-[15px] font-semibold', !week.title && 'font-medium italic text-ink-3')}>
+            {week.title ?? 'No title yet'}
           </span>
           <span className="block truncate text-[12px] text-ink-2">
-            {data.lectures.length === 0 ? 'Title only' : `${data.lectures.length} ${data.lectures.length === 1 ? 'lecture' : 'lectures'}`}
-            {unlinked > 0 ? <span className="text-behind"> · {unlinked} without a lecture link</span> : ' · all linked'}
+            {week.title ? `${plural(week.lectures.length, 'lecture')} · ${week.xp ?? defaults.weekXp} XP` : 'Students can’t tick it until it has a title'}
+            {unlinked > 0 ? <span className="text-behind"> · {unlinked} without a link</span> : null}
             {isCurrent ? ' · this week' : ''}
           </span>
         </span>
         {draft ? (
-          <IconButton label="Close week editor" size={36} onClick={close}>
+          <IconButton label="Close week editor" size={36} onClick={() => setDraft(null)}>
             <ChevronDown size={18} className="rotate-180" />
           </IconButton>
         ) : (
-          <button type="button" onClick={() => setDraft(toDraft(data, assessmentNumber))} className={buttonClass({ variant: 'outline', size: 'sm' })}>
+          <Button variant="outline" size="sm" aria-label={`Edit week ${n}`} onClick={() => setDraft(toDraft(week))}>
             <Pencil size={13} /> Edit
-          </button>
+          </Button>
         )}
       </div>
 
-      {data.assessment && !draft ? (
-        <div className="flex items-center gap-3 border-t border-dashed border-line px-3.5 py-3 lg:px-5">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink text-hl">
-            <ClipboardCheck size={18} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[14px] font-semibold">{data.assessment.title}</span>
-            <span className="block text-[12px] text-ink-2">
-              Assessment after week {week}
-              {data.assessment.url ? ' · linked' : <span className="text-behind"> · no LMS link yet</span>}
-            </span>
-          </span>
-        </div>
-      ) : null}
+      {draft
+        ? null
+        : week.assessments.map((a) => (
+            <div key={a.id} className="flex items-center gap-3 border-t border-dashed border-line px-3.5 py-3 lg:px-5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink text-hl">
+                <ClipboardCheck size={18} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-semibold">{a.title}</span>
+                <span className="block text-[12px] text-ink-2">
+                  Assessment after week {n} · {a.xp ?? defaults.assessmentXp} XP
+                  {a.url ? null : <span className="text-behind"> · no LMS link yet</span>}
+                </span>
+              </span>
+            </div>
+          ))}
 
       {draft ? (
-        <form
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault()
-            setTried(true)
-            if (!draftIsValid(draft)) return
-            onSave(fromDraft(draft))
-            close()
-          }}
-          className="flex flex-col gap-4 border-t border-line p-3.5 lg:p-5"
-        >
-          <label className={fieldClass}>
-            Week title
-            <input
-              value={draft.title}
-              onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-              placeholder="e.g. Measures of dispersion"
-              aria-invalid={tried && !draft.title.trim()}
-              className={controlClass}
-              autoFocus
-            />
-            {tried && !draft.title.trim() ? <span className="font-medium text-behind">Every week needs a title.</span> : null}
-          </label>
-
-          {draft.lectures.length === 0 ? (
-            <div className="rounded-2xl bg-paper p-3.5">
-              <div className="mb-2.5 text-[12px] font-semibold">Week links (no lectures)</div>
-              <LinkFields value={draft.link} onChange={(link) => setDraft({ ...draft, link })} />
-            </div>
-          ) : (
-            <ol className="flex flex-col gap-3">
-              {draft.lectures.map((lecture, i) => (
-                <li key={i} className="rounded-2xl bg-paper p-3.5">
-                  <div className="mb-2.5 flex items-end gap-2">
-                    <label className={`${fieldClass} flex-1`}>
-                      Lecture {i + 1} topic
-                      <input
-                        value={lecture.title}
-                        onChange={(e) => setLecture(i, { ...lecture, title: e.target.value })}
-                        placeholder="e.g. Variance and standard deviation"
-                        aria-invalid={tried && !lecture.title.trim()}
-                        className={controlClass}
-                      />
-                    </label>
-                    <IconButton
-                      label={`Remove lecture ${i + 1}`}
-                      size={44}
-                      onClick={() => setDraft({ ...draft, lectures: draft.lectures.filter((_, j) => j !== i) })}
-                    >
-                      <Trash2 size={16} />
-                    </IconButton>
-                  </div>
-                  <LinkFields value={lecture} onChange={(next) => setLecture(i, { ...lecture, ...next })} />
-                </li>
-              ))}
-            </ol>
-          )}
-
-          <div className={cn('rounded-2xl border border-dashed p-3.5', draft.assessment.on ? 'border-ink bg-hl-soft' : 'border-line')}>
-            <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-semibold">
-              <input
-                type="checkbox"
-                checked={draft.assessment.on}
-                onChange={(e) => setDraft({ ...draft, assessment: { ...draft.assessment, on: e.target.checked } })}
-                className="size-4 accent-ink"
-              />
-              <ClipboardCheck size={16} /> Assessment after week {week}
-              <span className="font-normal text-ink-3">Usually after weeks 4 and 9</span>
-            </label>
-            {draft.assessment.on ? (
-              <div className="mt-3 grid gap-2.5 md:grid-cols-2">
-                <label className={fieldClass}>
-                  Name
-                  <input
-                    value={draft.assessment.title}
-                    onChange={(e) => setDraft({ ...draft, assessment: { ...draft.assessment, title: e.target.value } })}
-                    placeholder="Assessment 1"
-                    aria-invalid={tried && !draft.assessment.title.trim()}
-                    className={controlClass}
-                  />
-                </label>
-                <label className={fieldClass}>
-                  <span className="flex items-center gap-1.5">
-                    <Video size={13} /> Quiz or assignment (LMS)
-                  </span>
-                  <input
-                    type="url"
-                    inputMode="url"
-                    value={draft.assessment.url}
-                    onChange={(e) => setDraft({ ...draft, assessment: { ...draft.assessment, url: e.target.value } })}
-                    placeholder="https://lms.miva.university/mod/quiz/…"
-                    aria-invalid={!isValidLink(draft.assessment.url.trim())}
-                    className={controlClass}
-                  />
-                </label>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={draft.lectures.length >= MAX_LECTURES}
-              onClick={() =>
-                setDraft({
-                  ...draft,
-                  // The first lecture takes over the week's own links.
-                  lectures: [...draft.lectures, { title: '', ...(draft.lectures.length === 0 ? draft.link : linkDraft({}, undefined)) }],
-                })
-              }
-              className={buttonClass({ variant: 'soft', size: 'sm', className: 'disabled:opacity-40' })}
-            >
-              <Plus size={14} /> Add lecture
-            </button>
-            <span className="text-[12px] text-ink-3">
-              {draft.lectures.length}/{MAX_LECTURES} lectures. Leave none for a title-only week.
-            </span>
-            <span className="ml-auto flex gap-2">
-              <button type="button" onClick={close} className={buttonClass({ variant: 'outline' })}>
-                Cancel
-              </button>
-              <button type="submit" className={buttonClass({ variant: 'ink' })}>
-                Save week {week}
-              </button>
-            </span>
-          </div>
-          {tried && !draftIsValid(draft) ? (
-            <p role="alert" className="text-[12px] font-medium text-behind">
-              Fix the highlighted fields to save.
-            </p>
-          ) : null}
-        </form>
+        <WeekForm
+          initial={draft}
+          week={n}
+          nextAssessment={before + 1}
+          defaults={defaults}
+          pending={save.isPending}
+          onCancel={() => setDraft(null)}
+          onSave={(input) => save.mutate(input, { onSuccess: () => setDraft(null) })}
+        />
       ) : null}
     </li>
   )

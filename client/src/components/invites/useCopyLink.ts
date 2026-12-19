@@ -1,4 +1,4 @@
-import { inviteUrl } from '#/lib/invites'
+import { inviteUrl } from '#/lib/links'
 import { useToastStore } from '#/store/useToastStore'
 
 /** Copies an invite link to the clipboard and confirms with a toast. */

@@ -1,132 +1,116 @@
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { courseHealth } from '#/lib/catalog'
-import { termWeek } from '#/lib/date'
-import { term } from '#/lib/sample-courses'
-import { useToday } from '#/hooks/useToday'
-import { UNTITLED_WEEK, useCatalogStore, useClassCourses } from '#/store/useCatalogStore'
-import { useToastStore } from '#/store/useToastStore'
-import { buttonClass } from '#/components/ui/Button'
+import { courseHealth } from '#/lib/courseHealth'
+import { courseKindLabel, plural, shortCode } from '#/lib/labels'
+import { classQueries } from '#/hooks/classes/queries'
+import { useAction } from '#/hooks/useAction'
+import { deleteCourse, updateCourse } from '#/services/classes.service'
+import { Button, buttonClass } from '#/components/ui/Button'
 import { Card } from '#/components/ui/Card'
+import { ConfirmButton } from '#/components/ui/ConfirmButton'
 import { Tag } from '#/components/ui/Tag'
 import { CourseForm } from './AddCourseCard'
 import { ClassScreen, useActiveClass } from './ClassScreen'
 import { WeekEditor } from './WeekEditor'
+import type { Course, CourseInfo } from '#/types/api'
+
+const CourseHeader = ({ classId, course }: { classId: string; course: Course }) => {
+  const navigate = useNavigate()
+  const [editing, setEditing] = useState(false)
+  const update = useAction(
+    (info: CourseInfo) => updateCourse(classId, course.id, info),
+    (saved) => ({ title: `${saved.code} saved` }),
+  )
+  const remove = useAction(
+    async () => {
+      await deleteCourse(classId, course.id)
+      await navigate({ to: '/class' })
+    },
+    () => ({ title: `${course.code} removed` }),
+  )
+  const health = courseHealth(course)
+  if (editing) {
+    return (
+      <CourseForm
+        initial={{ code: course.code, title: course.title, units: course.units, kind: course.kind }}
+        submitLabel="Save"
+        pending={update.isPending}
+        onCancel={() => setEditing(false)}
+        onSubmit={(info) => update.mutate(info, { onSuccess: () => setEditing(false) })}
+      />
+    )
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <Tag>{courseKindLabel[course.kind]}</Tag>
+          <span className="text-[12px] text-ink-2">{plural(course.units, 'unit')}</span>
+        </div>
+        <h2 className="mt-1 text-[20px] font-semibold leading-6">{course.title}</h2>
+        <p className="mt-1 text-[12px] text-ink-2">
+          {health.titled}/{health.weeks} weeks titled · {plural(health.lectures, 'lecture')} · {plural(health.assessments, 'assessment')}
+          {health.noLink > 0 ? ` · ${health.noLink} without a link` : ''}
+        </p>
+      </div>
+      <span className="flex flex-wrap gap-2">
+        <ConfirmButton
+          question="Remove it and everyone’s progress in it?"
+          confirmLabel="Remove"
+          pending={remove.isPending}
+          onConfirm={() => remove.mutate()}
+        >
+          <Trash2 size={14} /> Remove
+        </ConfirmButton>
+        <Button size="sm" onClick={() => setEditing(true)}>
+          <Pencil size={14} /> Edit details
+        </Button>
+      </span>
+    </div>
+  )
+}
 
 export const ClassCourseEditorPage = ({ courseId }: { courseId: string }) => {
-  const department = useActiveClass()
-  const courses = useClassCourses(department)
+  const klass = useActiveClass()
+  const { data: courses } = useSuspenseQuery(classQueries.courses(klass.id))
   const course = courses.find((c) => c.id === courseId)
-  const updateCourse = useCatalogStore((s) => s.updateCourse)
-  const removeCourse = useCatalogStore((s) => s.removeCourse)
-  const saveWeek = useCatalogStore((s) => s.saveWeek)
-  const show = useToastStore((s) => s.show)
-  const navigate = useNavigate()
-  const today = useToday()
-  const [editingInfo, setEditingInfo] = useState(false)
-  const [confirmRemove, setConfirmRemove] = useState(false)
-  const currentWeek = Math.min(term.weeks, Math.max(1, termWeek(term.startDay, today)))
-
   const back = (
     <Link to="/class" className={buttonClass({ variant: 'outline' })}>
       <ArrowLeft size={16} /> Courses
     </Link>
   )
-
   if (!course) {
     return (
       <ClassScreen title="Course not found" actions={back}>
         <Card className="p-10 text-center text-[14px] text-ink-2">
-          {department} has no course with this link. It may have been removed.
+          This class has no such course this semester. It may have been removed.
         </Card>
       </ClassScreen>
     )
   }
-
-  const health = courseHealth(course, UNTITLED_WEEK)
-
   return (
-    <ClassScreen title={course.code.replace('MIVA-', '')} actions={back}>
+    <ClassScreen title={shortCode(course.code)} actions={back}>
       <Card className="p-5">
-        {editingInfo ? (
-          <CourseForm
-            initial={{ code: course.code, title: course.title, units: course.units, kind: course.kind }}
-            takenCodes={courses.filter((c) => c.id !== course.id).map((c) => c.code)}
-            submitLabel="Save"
-            onCancel={() => setEditingInfo(false)}
-            onSubmit={(info) => {
-              updateCourse(department, course.id, info)
-              setEditingInfo(false)
-              show({ title: `${info.code} saved` })
-            }}
-          />
-        ) : (
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <Tag>{course.kind === 'CORE' ? 'Core' : 'Elective'}</Tag>
-                <span className="text-[12px] text-ink-2">
-                  {course.units} units · {department}
-                </span>
-              </div>
-              <h2 className="mt-1 text-[20px] font-semibold leading-6">{course.title}</h2>
-              <p className="mt-1 text-[12px] text-ink-2">
-                {health.titled}/{health.weeks} weeks titled · {health.lectures} lectures · {health.assessments} assessments
-                {health.noLink > 0 ? ` · ${health.noLink} without a lecture link` : ' · every item linked'}
-              </p>
-            </div>
-            {confirmRemove ? (
-              <span className="flex items-center gap-2">
-                <span className="text-[12px] font-semibold text-behind">Remove for every student?</span>
-                <button type="button" onClick={() => setConfirmRemove(false)} className={buttonClass({ variant: 'outline', size: 'sm' })}>
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    removeCourse(department, course.id)
-                    show({ title: `${course.code} removed`, sub: department })
-                    void navigate({ to: '/class' })
-                  }}
-                  className={buttonClass({ variant: 'behind', size: 'sm' })}
-                >
-                  Remove
-                </button>
-              </span>
-            ) : (
-              <span className="flex gap-2">
-                <button type="button" onClick={() => setConfirmRemove(true)} className={buttonClass({ variant: 'outline', size: 'sm' })}>
-                  <Trash2 size={14} /> Remove
-                </button>
-                <button type="button" onClick={() => setEditingInfo(true)} className={buttonClass({ variant: 'ink', size: 'sm' })}>
-                  <Pencil size={14} /> Edit details
-                </button>
-              </span>
-            )}
-          </div>
-        )}
+        <CourseHeader classId={klass.id} course={course} />
       </Card>
-
       <section aria-labelledby="weeks-heading" className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between">
+        <div className="flex items-baseline justify-between gap-3">
           <h2 id="weeks-heading" className="text-[20px] font-semibold">
             Weeks
           </h2>
           <span className="text-[12px] text-ink-2">Changes show to students as soon as you save a week.</span>
         </div>
         <ol className="flex flex-col gap-2.5">
-          {course.weeks.map((w, i) => (
+          {course.weeks.map((week) => (
             <WeekEditor
-              key={i}
-              week={i + 1}
-              data={w}
-              assessmentNumber={course.weeks.slice(0, i).filter((x) => x.assessment).length + 1}
-              isCurrent={i + 1 === currentWeek}
-              onSave={(data) => {
-                saveWeek(department, course.id, i + 1, data)
-                show({ title: `Week ${i + 1} saved`, sub: `${course.code.replace('MIVA-', '')} · ${data.title}` })
-              }}
+              key={week.week}
+              classId={klass.id}
+              course={course}
+              week={week}
+              isCurrent={week.week === klass.term?.currentWeek}
+              defaults={klass}
             />
           ))}
         </ol>

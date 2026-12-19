@@ -1,20 +1,14 @@
 import { ChevronLeft, ChevronRight, Flame } from 'lucide-react'
 import { useState } from 'react'
-import { term } from '#/lib/sample-courses'
 import { addDays, dayOfMonth, formatMonth, termWeek, weekdayIndex } from '#/lib/date'
 import { cn } from '#/lib/cn'
 import { Card } from '#/components/ui/Card'
 import { IconButton } from '#/components/ui/IconButton'
+import type { TermView } from '#/hooks/study/useTerm'
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
-type StudyCalendarProps = {
-  today: string
-  currentWeek: number
-  activeDays: ReadonlySet<string>
-  streak: { current: number; best: number }
-  className?: string
-}
+type StudyCalendarProps = { term: TermView; className?: string }
 
 /** First day key of the month `offset` months from the month of `today`. */
 const monthStart = (today: string, offset: number) => {
@@ -24,7 +18,8 @@ const monthStart = (today: string, offset: number) => {
 }
 
 /** Month grid with teaching-week labels, study days in lime and today ringed. */
-export const StudyCalendar = ({ today, currentWeek, activeDays, streak, className }: StudyCalendarProps) => {
+export const StudyCalendar = ({ term, className }: StudyCalendarProps) => {
+  const { today, currentWeek, activeDays, streak } = term
   const [offset, setOffset] = useState(0)
   const first = monthStart(today, offset)
   const month = first.slice(0, 7)
@@ -64,7 +59,7 @@ export const StudyCalendar = ({ today, currentWeek, activeDays, streak, classNam
         </thead>
         <tbody>
           {rows.map((row) => {
-            const week = termWeek(term.startDay, row[0])
+            const week = termWeek(term.startsOn, row[6])
             const inTerm = week >= 1 && week <= term.weeks
             const isCurrent = inTerm && week === currentWeek
             return (

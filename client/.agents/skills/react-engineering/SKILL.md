@@ -79,15 +79,15 @@ Rules:
   }
   ```
   Components call `useQuery(coursesQueries.mine())`; route loaders call `queryClient.ensureQueryData(coursesQueries.mine())`. Keys are never hand-typed elsewhere.
-- Mutations: optimistic update for instant feedback (Mark done), roll back in `onError`, `invalidateQueries` in `onSettled`. Send an `Idempotency-Key` for writes that must not double-apply.
+- Mutations: `useAction` (`hooks/useAction.ts`) for buttons and forms: it runs the call, shows the toast and refreshes. For instant feedback (ticks, reactions) write the cache in `onMutate`, roll back in `onError`, invalidate in `onSettled`.
 - Socket events update the cache with `queryClient.setQueryData` (or the matching store) instead of refetching everything.
 - Status: `isPending` for first load, `isFetching` for background refresh, `isError` with `error`. Every async view renders loading (skeleton), empty and error states.
 - Routing:
   - Route files are thin: `createFileRoute('/ranks')({ component: RanksPage, validateSearch: ranksSearchSchema, loader })`. Import the page from `pages/` (arrow consts aren't hoisted).
-  - Auth guard in `beforeLoad` with `redirect({ to: '/join' … })`; role-gated admin routes the same way.
+  - Auth guard in `beforeLoad` with `redirect({ to: '/login' })`; role-gated admin routes the same way.
   - `pendingComponent` and `errorComponent` per route; `notFoundComponent` at the root.
   - Navigate with typed `<Link to="/schools/$schoolId" params={{ schoolId }}>` / `useNavigate`; read with `Route.useParams()` / `Route.useSearch()`. No string-built URLs.
-- Map API error codes to user messages in **one** place (`lib/errors.ts`); components show the mapped message.
+- The API's `message` is written for people: failed mutations toast it from `lib/queryClient.ts`, failed pages show it in `RouteError`. Don't repeat it in components. Only `/login` maps codes, because they arrive in its URL.
 
 ## 6. Forms
 

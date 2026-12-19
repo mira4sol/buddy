@@ -1,39 +1,37 @@
-import { semester } from '#/lib/sample-data'
+import { termName } from '#/lib/labels'
 import { useIsDesktop } from '#/hooks/useIsDesktop'
+import { useTerm } from '#/hooks/study/useTerm'
 import { DesktopPage } from '#/components/layout/DesktopPage'
 import { MobileScreen } from '#/components/layout/MobileScreen'
 import { BackLink } from '#/components/ui/BackLink'
 import { PageTitle } from '#/components/ui/PageTitle'
-import { CourseProgressList, SemesterRingCard, SyncButton, SyncedLine } from './ProgressSections'
-
-const Title = () => (
-  <div className="flex items-end justify-between">
-    <PageTitle eyebrow={semester.name} title="Progress" />
-    <SyncButton />
-  </div>
-)
+import { CourseProgressList, SemesterRingCard } from './ProgressSections'
 
 export const ProgressPage = () => {
-  if (useIsDesktop()) {
+  const term = useTerm()
+  const isDesktop = useIsDesktop()
+  const top = (
+    <>
+      <BackLink to="/me" label="Me" />
+      <PageTitle eyebrow={`${termName(term)} · ${term.session}`} title="Progress" />
+    </>
+  )
+  if (isDesktop) {
     return (
       <DesktopPage>
-        <BackLink to="/me" label="Me" />
-        <Title />
-        <SyncedLine />
+        {top}
         <div className="grid items-start gap-6 xl:grid-cols-[400px_minmax(0,1fr)]">
-          <SemesterRingCard />
-          <CourseProgressList />
+          <SemesterRingCard term={term} />
+          <CourseProgressList term={term} />
         </div>
       </DesktopPage>
     )
   }
   return (
     <MobileScreen>
-      <BackLink to="/me" label="Me" />
-      <Title />
-      <SyncedLine />
-      <SemesterRingCard />
-      <CourseProgressList />
+      {top}
+      <SemesterRingCard term={term} />
+      <CourseProgressList term={term} />
     </MobileScreen>
   )
 }

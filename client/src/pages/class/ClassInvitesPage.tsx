@@ -2,10 +2,10 @@ import { InviteBoard } from '#/components/invites/InviteBoard'
 import { ClassScreen, useActiveClass } from './ClassScreen'
 
 export const ClassInvitesPage = () => {
-  const department = useActiveClass()
+  const { id } = useActiveClass()
   return (
     <ClassScreen title="Invite links">
-      <InviteBoard department={department} />
+      <InviteBoard key={id} classId={id} />
     </ClassScreen>
   )
 }

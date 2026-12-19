@@ -1,4 +1,4 @@
-import { BookOpen, Building2, ChartColumn, House, LayoutDashboard, Library, Link2, MessageSquareText, User, UserCog, Users, UsersRound } from 'lucide-react'
+import { BookOpen, Building2, ChartColumn, House, Landmark, LayoutDashboard, Library, Link2, MessageSquareText, Settings2, User, UserCog, Users, UsersRound } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export type NavItem = {
@@ -14,11 +14,13 @@ export type NavItem = {
     | '/admin'
     | '/admin/users'
     | '/admin/invites'
+    | '/admin/universities'
     | '/admin/schools'
     | '/class'
     | '/class/groups'
-    | '/class/managers'
+    | '/class/moderators'
     | '/class/invites'
+    | '/class/settings'
   icon: LucideIcon
 }
 
@@ -33,6 +35,7 @@ export const navItems: Array<NavItem> = [
 export const adminNavItems: Array<NavItem> = [
   { section: 'overview', label: 'Overview', to: '/admin', icon: LayoutDashboard },
   { section: 'users', label: 'Users', to: '/admin/users', icon: Users },
+  { section: 'universities', label: 'Universities', to: '/admin/universities', icon: Landmark },
   { section: 'schools', label: 'Schools', to: '/admin/schools', icon: Building2 },
   { section: 'invites', label: 'Invite links', to: '/admin/invites', icon: Link2 },
 ]
@@ -40,16 +43,13 @@ export const adminNavItems: Array<NavItem> = [
 export const classNavItems: Array<NavItem> = [
   { section: 'courses', label: 'Courses', to: '/class', icon: Library },
   { section: 'groups', label: 'Groups', to: '/class/groups', icon: UsersRound },
-  { section: 'managers', label: 'Managers', to: '/class/managers', icon: UserCog },
+  { section: 'moderators', label: 'Moderators', to: '/class/moderators', icon: UserCog },
   { section: 'invites', label: 'Invite links', to: '/class/invites', icon: Link2 },
+  { section: 'settings', label: 'Settings', to: '/class/settings', icon: Settings2 },
 ]
 
-/** Library, the campus map and schools have no tab: no item is highlighted there. */
-const UNTABBED = ['/library', '/campus', '/school']
-
-/** Which student tab a path belongs to; null for screens without one. */
-export const sectionFor = (pathname: string): string | null => {
-  if (UNTABBED.some((p) => pathname.startsWith(p))) return null
+/** Which student tab a path belongs to. */
+const sectionFor = (pathname: string): string => {
   if (pathname.startsWith('/courses')) return 'courses'
   if (pathname.startsWith('/ranks')) return 'ranks'
   if (pathname.startsWith('/feed')) return 'feed'
@@ -60,21 +60,23 @@ export const sectionFor = (pathname: string): string | null => {
 const adminSectionFor = (pathname: string): string => {
   if (pathname.startsWith('/admin/users')) return 'users'
   if (pathname.startsWith('/admin/invites')) return 'invites'
+  if (pathname.startsWith('/admin/universities')) return 'universities'
   if (pathname.startsWith('/admin/schools')) return 'schools'
   return 'overview'
 }
 
 const classSectionFor = (pathname: string): string => {
   if (pathname.startsWith('/class/groups')) return 'groups'
-  if (pathname.startsWith('/class/managers')) return 'managers'
+  if (pathname.startsWith('/class/moderators')) return 'moderators'
   if (pathname.startsWith('/class/invites')) return 'invites'
+  if (pathname.startsWith('/class/settings')) return 'settings'
   return 'courses'
 }
 
 export type NavMode = 'student' | 'admin' | 'class'
 
 /** Which navigation a path shows: the student tabs or one of the consoles. */
-export const navFor = (pathname: string): { mode: NavMode; items: Array<NavItem>; active: string | null } => {
+export const navFor = (pathname: string): { mode: NavMode; items: Array<NavItem>; active: string } => {
   if (pathname.startsWith('/admin')) return { mode: 'admin', items: adminNavItems, active: adminSectionFor(pathname) }
   if (pathname.startsWith('/class')) return { mode: 'class', items: classNavItems, active: classSectionFor(pathname) }
   return { mode: 'student', items: navItems, active: sectionFor(pathname) }

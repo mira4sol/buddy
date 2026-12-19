@@ -1,6 +1,6 @@
 # Quad: agent guide
 
-Quad (working title) is a gamified study tracker for Miva University students. Students "walk" a virtual campus, sit at reading tables with classmates, tick off each week's LMS readings, and earn XP, streaks, coins and ranks with their study team.
+Quad (working title) is a gamified study tracker for Miva University students. Each class tracks its courses week by week: students tick off the LMS lectures and assessments they finish, and earn XP, streaks, coins and ranks with their study group.
 
 This file is the entry point for any coding agent. It holds only the rules that apply everywhere. Details live in the skills below; read the matching skill **before** starting a task, and don't repeat its content elsewhere.
 
@@ -12,7 +12,7 @@ Shared skills live in `.agents/skills/` (root). Team skills live next to the cod
 | --- | --- | --- |
 | `quad-overview` | root | need to know what the product does, the screens, modules and domain words |
 | `quad-architecture` | root | add or move files, create a module, wire routes, touch the client/server/shared layout |
-| `quad-system-design` | root | work on auth, realtime (Socket.IO), events, jobs, Redis keys, security or deployment |
+| `quad-system-design` | root | work on auth, sessions, permissions, the API surface, security or deployment |
 | `quad-database` | root | need the schema, decide what to store, or write the common progress queries |
 | `typescript-engineering` | root | write any TypeScript (always: rules, modern APIs, DRY, don'ts) |
 | `react-engineering` | client | write or review anything in `client/` (components, JSX, state, data, styling, a11y, tests) |
@@ -23,9 +23,9 @@ Claude Code loads `client/` and `server/` skills when it starts in that folder, 
 
 ## Stack
 
-- **client/**: React 19, Vite 8, TanStack Router (file routes), Tailwind CSS 4, TypeScript (strict). Import alias `#/*` → `client/src/*`.
+- **client/**: React 19, Vite 8, TanStack Router (file routes), TanStack Query 5, Tailwind CSS 4, TypeScript (strict). Import alias `#/*` → `client/src/*`.
 - **server/**: Node.js, Express 5, Drizzle ORM (`postgres` driver), zod 4, TypeScript (strict). Import alias `@/*` → `server/src/*`.
-- **Data**: PostgreSQL 16, Redis 7 (presence, live leaderboards, queues), S3-compatible storage (voice clips).
+- **Data**: PostgreSQL 16.
 - **Package manager**: pnpm.
 
 ## Commands
@@ -39,7 +39,9 @@ pnpm build | pnpm lint | pnpm format | pnpm generate-routes
 cd server && pnpm dev            # tsx watch src/index.ts
 pnpm build                       # tsc + tsc-alias -> dist/
 pnpm db:generate                 # drizzle-kit generate (after editing src/db/schema.ts)
-pnpm db:migrate                  # apply migrations
+pnpm db:setup                    # apply migrations, then seed (db:migrate and db:seed run one of them)
+pnpm db:admin <email>            # make someone an app admin (--remove undoes it)
+pnpm test:api                    # call every endpoint against a throwaway database
 ```
 
 ## Rules that always apply

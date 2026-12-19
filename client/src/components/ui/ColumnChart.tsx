@@ -24,9 +24,11 @@ type ColumnChartProps = {
 }
 
 const niceMax = (max: number) => {
-  if (max <= 0) return 1
+  if (max <= 2) return 2
   const step = 10 ** Math.floor(Math.log10(max))
-  return Math.ceil(max / step) * step
+  const top = Math.ceil(max / step) * step
+  // Even, so the middle gridline is a whole number too.
+  return top % 2 === 0 ? top : top + 1
 }
 
 /**

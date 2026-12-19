@@ -1,38 +1,32 @@
 import compression from 'compression'
 import cors from 'cors'
 import express from 'express'
+import { rateLimit } from 'express-rate-limit'
 import helmet from 'helmet'
 import morgan from 'morgan'
-import { join } from 'path'
+import { checkOrigin } from './middlewares/origin'
+import { Env, allowedOrigins } from './utils/constants/Env'
+
+// The path without its query string: the Google callback carries a one-time code there.
+morgan.token('path', (req) => (req as express.Request).originalUrl.split('?')[0])
 
 export const injectMiddleware = (app: express.Express) => {
-  app.use(express.json({ limit: '10mb' }))
-  app.use('/', express.static(join(__dirname + '/../public')))
-  app.use(compression())
+  app.disable('x-powered-by')
+  // One proxy (the host's) in front. Never `true`, which lets clients fake their IP.
+  app.set('trust proxy', 1)
   app.use(helmet())
+  app.use(cors({ origin: [...allowedOrigins], credentials: true, maxAge: 86_400 }))
+  if (Env.NODE_ENV !== 'test') app.use(morgan(':method :path :status :res[content-length] - :response-time ms'))
+  app.use(compression())
+  app.use(express.json({ limit: '100kb' }))
+  app.use(checkOrigin)
   app.use(
-    morgan(
-      '[:date[clf]] - :method :url :status :res[content-length] - :response-time ms'
-    )
+    rateLimit({
+      windowMs: 60_000,
+      limit: 600,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      message: { success: false, message: 'Too many requests. Try again in a minute.', code: 'RATE_LIMITED' },
+    })
   )
-
-  // Set trust proxy for App Engine environment
-  // This is critical to make WebSockets work behind App Engine's proxy
-  app.set('trust proxy', true)
-
-  // Add CORS middleware with expanded options for WebSocket
-  const corsOptions = {
-    origin: '*', // Or restrict to specific origins in production
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: [
-      'Content-Type',
-      'Authorization',
-      'X-Forwarded-Proto',
-      'X-Requested-With',
-      'Accept',
-    ],
-    credentials: true,
-    maxAge: 86400, // 24 hours for preflight cache
-  }
-  app.use(cors(corsOptions))
 }

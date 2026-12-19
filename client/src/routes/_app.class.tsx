@@ -1,14 +1,12 @@
 import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
-import { canManageClass } from '#/lib/access'
-import { mePerson } from '#/hooks/useMe'
-import { useClassStore } from '#/store/useClassStore'
+import { useConsoleStore } from '#/store/useConsoleStore'
 
-// Client-side guard for the sample session. The API must also check, on every
-// class route, that the caller is an admin or a rep or manager of that class.
-export const Route = createFileRoute('/class')({
-  beforeLoad: () => {
-    const { managers } = useClassStore.getState()
-    if (!canManageClass(mePerson, mePerson.department, managers)) throw redirect({ to: '/' })
+// Hides the screens; the API checks the caller's role on every /classes route.
+export const Route = createFileRoute('/_app/class')({
+  beforeLoad: ({ context: { me } }) => {
+    if (!me.isAdmin && (!me.class || me.class.role === 'student')) throw redirect({ to: '/' })
+    // An admin outside any class first picks one.
+    if (!me.class && !useConsoleStore.getState().classId) throw redirect({ to: '/admin/schools' })
   },
   component: Outlet,
 })

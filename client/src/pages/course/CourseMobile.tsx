@@ -1,19 +1,19 @@
 import { MobileScreen } from '#/components/layout/MobileScreen'
 import { BackLink } from '#/components/ui/BackLink'
 import { Eyebrow } from '#/components/ui/Eyebrow'
-import type { Course } from '#/types/study'
+import { plural } from '#/lib/labels'
+import type { CourseSummary } from '#/hooks/study/useTerm'
 import { CourseSummaryCard } from './CourseSummaryCard'
 import { WeekList } from './WeekList'
-import { useCourse } from './useCourse'
 
-export const CourseMobile = ({ course }: { course: Course }) => {
-  const { summary, currentWeek } = useCourse(course)
+export const CourseMobile = ({ summary, currentWeek }: { summary: CourseSummary; currentWeek: number }) => {
+  const { course } = summary
   return (
     <MobileScreen>
       <BackLink to="/courses" label="Courses" />
       <div>
         <Eyebrow>
-          {course.code} · {course.units} {course.units === 1 ? 'unit' : 'units'}
+          {course.code} · {plural(course.units, 'unit')}
         </Eyebrow>
         <h1 className="text-[26px] font-bold leading-8 tracking-[-0.6px]">{course.title}</h1>
       </div>

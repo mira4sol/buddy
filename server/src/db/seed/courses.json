@@ -1,0 +1,1959 @@
+[
+  {
+    "code": "MIVA-AIT 110",
+    "title": "AI Tools and Workflow Orchestration",
+    "units": 2,
+    "weeks": [
+      {
+        "week": 1,
+        "title": "Introduction to AI Tools and Ecosystem",
+        "lectures": [
+          {
+            "title": "Categories of AI Tools Across Industries",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119898",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Trends Shaping AI Adoption",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=182456",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=119900",
+            "pdfFileUrl": "https://lms-assets.miva.university/course-materials/miva-ait-110ip-y1-02-01-trends-shaping-ai-adoption.pptx-1.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 2,
+        "title": "Types and Classification of AI Tools",
+        "lectures": [
+          {
+            "title": "Types and Classification of AI Tools",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=119914",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=119916",
+            "pdfFileUrl": "https://lms-assets.miva.university/course-materials/miva-ait-110ll-y1-02-01-types-and-classification-of-ai-tools.pdf"
+          },
+          {
+            "title": "Generative vs Analytical AI Tools",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119922",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Open-Source vs Proprietary AI Tools",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=182459",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 3,
+        "title": "Text-Based AI Tools (Writing and Research)",
+        "lectures": [
+          {
+            "title": "Best Practices and Limitations of Text-Based AI Tools",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119944",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "AI Tools for Research and Information Processing",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119945",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 4,
+        "title": "Prompt Engineering Fundamentals",
+        "lectures": [
+          {
+            "title": "Prompt Engineering Fundamentals",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=119952",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=119953",
+            "pdfFileUrl": "https://lms-assets.miva.university/course-materials/miva-ait-110ll-y1-02-02-prompt-engineering-fundamentals.pdf"
+          },
+          {
+            "title": "Prompt Structures and Patterns",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119956",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Common Mistakes and How to Improve Prompts",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119957",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": [
+          "Mid-Semester Assessment"
+        ]
+      },
+      {
+        "week": 5,
+        "title": "Advanced Prompt Design Techniques",
+        "lectures": [
+          {
+            "title": "Advanced Prompt Design Techniques",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=119967",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=119968",
+            "pdfFileUrl": "https://lms-assets.miva.university/course-materials/miva-ait-110ll-y1-02-03-advanced-prompt-design-techniques.pdf"
+          },
+          {
+            "title": "Prompt Iteration and Optimisation",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119972",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 6,
+        "title": "Image Generation and Design Tools",
+        "lectures": [
+          {
+            "title": "How AI Image Generation Tools Work",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119983",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Image Editing and Enhancement with AI",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119984",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 7,
+        "title": "Audio and Speech-Based AI Tools",
+        "lectures": [
+          {
+            "title": "Transcription and Audio Processing Tools",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119997",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Speech Recognition and Speech Synthesis",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119996",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 8,
+        "title": "AI Video Creation and Editing",
+        "lectures": [
+          {
+            "title": "Script-to-Video Generation",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=120009",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "AI Video Editing and Automation",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=120007",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 9,
+        "title": "AI Workflow Design Principles",
+        "lectures": [
+          {
+            "title": "AI Workflow Design Principles",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=120017",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=120018",
+            "pdfFileUrl": "https://lms-assets.miva.university/course-materials/miva-ait-110ll-y1-02-04-ai-workflow-design-principles-updated.pdf"
+          },
+          {
+            "title": "Task Decomposition and Workflow Structuring",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=120021",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Workflow Optimisation and Evaluation",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=120022",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": [
+          "End-of-Semester Assessment"
+        ]
+      },
+      {
+        "week": 10,
+        "title": "Combining AI Tools for End-to-End Projects",
+        "lectures": [
+          {
+            "title": "Combining AI Tools for End-to-End Projects",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=120030",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=120031",
+            "pdfFileUrl": "https://lms-assets.miva.university/course-materials/miva-ait-110ll-y1-02-05-combining-ai-tools-for-end-to-end-projects-updated.pdf"
+          },
+          {
+            "title": "Designing Content Creation Pipelines",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=182464",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Multi-Tool Integration Strategies",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=120035",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 11,
+        "title": "AI for Productivity, Automation, and Collaboration",
+        "lectures": [
+          {
+            "title": "Workflow Automation Platforms",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=120045",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Team Collaboration Using AI Tools",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=120046",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 12,
+        "title": "Ethics, Governance, and Responsible AI Use",
+        "lectures": [
+          {
+            "title": "AI Governance and Regulatory Frameworks",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=120058",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Principles of Responsible AI Use",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=181969",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      }
+    ]
+  },
+  {
+    "code": "MIVA-AIT 106",
+    "title": "Computational Intelligence (Fuzzy Logic and Inference Systems)",
+    "units": 3,
+    "weeks": [
+      {
+        "week": 1,
+        "title": "Foundations of Computational Intelligence",
+        "lectures": [
+          {
+            "title": "Computational Intelligence and Conventional Computing",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119278",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Problem Classification: A Practical Framework",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=180983",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 2,
+        "title": "Uncertainty, Vagueness and Imprecision",
+        "lectures": [
+          {
+            "title": "Sources of Uncertainty in Intelligent Systems",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119290",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Comparing a Binary Threshold with a Graded Representation",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119289",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 3,
+        "title": "Fundamentals of Fuzzy Set Theory",
+        "lectures": [
+          {
+            "title": "Degrees of Membership",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119303",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Building Membership Functions and Calculating Grades",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119302",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 4,
+        "title": "Fuzzy Sets and Linguistic Variables",
+        "lectures": [
+          {
+            "title": "Linguistic Variables",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119315",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Designing Membership Functions",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=181923",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": [
+          "Mid-Semester Assessment"
+        ]
+      },
+      {
+        "week": 5,
+        "title": "Fuzzy Operators and Approximate Reasoning",
+        "lectures": [
+          {
+            "title": "Fuzzy Operators and Approximate Reasoning",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=119326",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=119327",
+            "pdfFileUrl": "https://lms-assets.miva.university/course-materials/miva-ait-106ll-y1-02-01-fuzzy-operators-and-approximate-reasoning.pdf"
+          },
+          {
+            "title": "Combining Fuzzy Information",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119330",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Implementing Fuzzy Operators and Checking Them by Hand",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119329",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 6,
+        "title": "Fuzzy Inference Systems",
+        "lectures": [
+          {
+            "title": "Fuzzy Inference Systems",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=119338",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=119339",
+            "pdfFileUrl": "https://lms-assets.miva.university/course-materials/miva-aitll-106-y1-02-02-fuzzy-inference-systems.pdf"
+          },
+          {
+            "title": "Structure of a Fuzzy Inference System",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119342",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Building and Testing a Small Fuzzy Inference System",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119341",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 7,
+        "title": "Mamdani and Sugeno Fuzzy Models",
+        "lectures": [
+          {
+            "title": "Mamdani and Sugeno Fuzzy Models",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=119351",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=119352",
+            "pdfFileUrl": "https://lms-assets.miva.university/course-materials/miva-ait-106ll-y1-02-03-mamdani-and-sugeno-fuzzy-models.pdf"
+          },
+          {
+            "title": "Comparing Mamdani and Sugeno Approaches",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119355",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Running Equivalent Mamdani and Sugeno Systems",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119354",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 8,
+        "title": "Design of Fuzzy Rule-Based Systems",
+        "lectures": [
+          {
+            "title": "Organising and Checking a Rule Base",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119367",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Testing and Fixing a Faulty Rule Base",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119366",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "RULELAB: Fix the Vent",
+            "kind": "simulation",
+            "url": "https://lms.miva.university/mod/url/view.php?id=185283",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 9,
+        "title": "Hybrid Computational Intelligence Systems",
+        "lectures": [
+          {
+            "title": "Hybrid Computational Intelligence Systems",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=119376",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=119377",
+            "pdfFileUrl": "https://lms-assets.miva.university/course-materials/miva-ait-106ll-y1-02-04-hybrid-computational-intelligence-systems.pdf"
+          },
+          {
+            "title": "Fuzzy-Neural Systems",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119380",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Soft Computing and Hybrid System Design",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=183838",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": [
+          "End-of-Semester Assessment"
+        ]
+      },
+      {
+        "week": 10,
+        "title": "Applications of Fuzzy Logic",
+        "lectures": [
+          {
+            "title": "Comparative Analysis Across Application Domains",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119393",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Selecting a Fuzzy Approach for a Practical Problem",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=183841",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 11,
+        "title": "Implementation, Simulation and Comparative Evaluation of Fuzzy Systems",
+        "lectures": [
+          {
+            "title": "Implementing, Simulating and Evaluating a Complete Fuzzy System (Project)",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119404",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Testing, Interpreting, and Comparatively Evaluating System Behaviour",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119405",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 12,
+        "title": "Evaluation, Ethics and Societal Considerations",
+        "lectures": [
+          {
+            "title": "Responsible Use in Critical Applications",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119417",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Building Rule-Trace Explanations and a Responsible-Use Log",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119416",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      }
+    ]
+  },
+  {
+    "code": "MIVA-AIT 108",
+    "title": "Computing Hardware Foundations for Artificial Intelligence",
+    "units": 3,
+    "weeks": [
+      {
+        "week": 1,
+        "title": "Foundations of Computing Hardware for AI and Robotics",
+        "lectures": [
+          {
+            "title": "Overview of AI Workloads and Their Computational Demands",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119598",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Hardware and Software Considerations in AI Systems",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=183912",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 2,
+        "title": "Central Processing Units and AI Computation",
+        "lectures": [
+          {
+            "title": "Central Processing Units and AI Computation",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=119606",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=119607",
+            "pdfFileUrl": "https://lms-assets.miva.university/course-materials/miva-ait-108ll-y1-02-01-central-processing-units-and-ai-computation.pdf"
+          },
+          {
+            "title": "CPU Architecture and Instruction Sets",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119610",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Measuring CPU Performance for AI Workloads",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119609",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 3,
+        "title": "Graphics Processing Units and Parallel AI Computing",
+        "lectures": [
+          {
+            "title": "Graphics Processing Units and Parallel AI Computing",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=119619",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=119620",
+            "pdfFileUrl": "https://lms-assets.miva.university/course-materials/miva-ait-108ll-y1-02-02-graphics-processing-units-and-parallel-ai-computing.pdf"
+          },
+          {
+            "title": "GPU Architecture and Performance Metrics",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119623",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Benchmarking CPU and GPU Performance",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119622",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 4,
+        "title": "Specialised Processors for Artificial Intelligence",
+        "lectures": [
+          {
+            "title": "Comparing Specialised Processors with General-Purpose Processors",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119635",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Preparing a Model for an Edge AI Accelerator",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119634",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": [
+          "Mid-Semester Assessment"
+        ]
+      },
+      {
+        "week": 5,
+        "title": "Embedded Computing for Intelligent Robotics",
+        "lectures": [
+          {
+            "title": "Microcontrollers and Single-Board Computers",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119650",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Finding the Limits of a Microcontroller",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119649",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 6,
+        "title": "Sensors for Intelligent Systems",
+        "lectures": [
+          {
+            "title": "Cameras, LiDAR, Ultrasonic, IMU and Infrared Sensors",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119662",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Reading Ultrasonic and IMU Sensors",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119661",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 7,
+        "title": "Actuators, Motor Control and Robotics Communication",
+        "lectures": [
+          {
+            "title": "DC, Servo and Stepper Motors",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119675",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Controlling a Servo and a Stepper Motor",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119674",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 8,
+        "title": "Memory and Storage Architecture for AI Systems",
+        "lectures": [
+          {
+            "title": "Memory and Storage Architecture for AI Systems",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=119683",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=119684",
+            "pdfFileUrl": "https://lms-assets.miva.university/course-materials/miva-ait-108ll-y1-02-03-memory-and-storage-architecture-for-ai-systems.pdf"
+          },
+          {
+            "title": "The AI Memory Hierarchy",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119687",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Measuring Memory and Data Loading for AI",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119686",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Patch Run",
+            "kind": "simulation",
+            "url": "https://lms.miva.university/mod/url/view.php?id=185331",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 9,
+        "title": "Networking and High-Speed Interconnects for AI",
+        "lectures": [
+          {
+            "title": "PCIe and NVLink",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119700",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Multi-Robot and Edge-Cloud Integration",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=183914",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": [
+          "End-of-Semester Assessment"
+        ]
+      },
+      {
+        "week": 10,
+        "title": "Hardware Optimisation for AI Training and Inference",
+        "lectures": [
+          {
+            "title": "Hardware Optimisation for AI Training and Inference",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=119709",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=119710",
+            "pdfFileUrl": "https://lms-assets.miva.university/course-materials/miva-ait-108ll-y1-02-04-hardware-optimisation-for-ai-training-and-inference.pdf"
+          },
+          {
+            "title": "Energy Efficiency, Cooling and Power Management",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119713",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Tuning a GPU Workload for Speed and Energy",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119712",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 11,
+        "title": "Practical Configuration of AI and Robotics Hardware",
+        "lectures": [
+          {
+            "title": "Configuring and Benchmarking an AI-Ready Cloud Environment",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119724",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Testing a Real-Time Sensing and Steering Loop",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=183496",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 12,
+        "title": "Emerging AI Hardware and System Evaluation",
+        "lectures": [
+          {
+            "title": "Edge AI and Neuromorphic Computing",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119737",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          },
+          {
+            "title": "Evaluating and Demonstrating an Optimised AI and Robotics Set-Up",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/url/view.php?id=119736",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      }
+    ]
+  },
+  {
+    "code": "MTH 102",
+    "title": "Elementary Mathematics (Calculus) II",
+    "units": 2,
+    "weeks": [
+      {
+        "week": 1,
+        "title": "Introduction to Real-Valued Functions",
+        "lectures": [
+          {
+            "title": "Working With Real-Valued Functions",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15769",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15770",
+            "pdfFileUrl": "https://lms-assets.miva.university/8473-Week%2B1_%2BWorking%2Bwith%2BReal-Valued%2BFunctions.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 2,
+        "title": "Functions, Types and Graph",
+        "lectures": [
+          {
+            "title": "How to Graph Functions",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15774",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15775",
+            "pdfFileUrl": "https://lms-assets.miva.university/8475-Week%2B2_%2BHow%2Bto%2BGraph%2BFunctions%2B%2528PDF%2529.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 3,
+        "title": "Limits",
+        "lectures": [
+          {
+            "title": "Evaluating Limit Algebraically",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15779",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15780",
+            "pdfFileUrl": "https://lms-assets.miva.university/8477-Week%2B3_%2BEvaluating%2BLimit%2BAlgebraically%2B%2528PDF%2529.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 4,
+        "title": "Limits and Continuity",
+        "lectures": [
+          {
+            "title": "Evaluating Limits Graphically",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15784",
+            "pdfFileUrl": "https://lms-assets.miva.university/8471-Week%2B4_%2BEvaluating%2BLimits%2BGraphically%2B%2528PDF%2529.pdf"
+          }
+        ],
+        "assessments": [
+          "Mid-Semester Assessment"
+        ]
+      },
+      {
+        "week": 5,
+        "title": "Derivatives",
+        "lectures": [
+          {
+            "title": "Differentiation: Formulae, Rules & Examples",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15788",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15789",
+            "pdfFileUrl": "https://lms-assets.miva.university/8514-Week%2B5_%2BDifferentiation_%2BFormulae%252C%2BRules%2B%2526%2BExamples%2B%2528PDF%2529%2B%25281%2529.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 6,
+        "title": "Higher-Order Derivatives",
+        "lectures": [
+          {
+            "title": "Higher-Order Derivatives: Examples & Its Applications",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15793",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15794",
+            "pdfFileUrl": "https://lms-assets.miva.university/8485-Week%2B6_%2BHigher-Order%2BDerivatives%2B-%2BExamples%2B%2526%2Bits%2BApplications%2B%2528PDF%2529.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 7,
+        "title": "Integration",
+        "lectures": [
+          {
+            "title": "Integrals: Definite and Indefinite Integrals",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=48589",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=30237",
+            "pdfFileUrl": "https://lms-assets.miva.university/Week_7_%20Integrals_Definite_and_Indefinite_Integrals%20(PDF).pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 8,
+        "title": "Integration Techniques",
+        "lectures": [
+          {
+            "title": "Integration Techniques & Approach",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=30259",
+            "pdfFileUrl": "https://lms-assets.miva.university/Week_8_Integration_Techniques_%26_Approach_(PDF)_(1).pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 9,
+        "title": "Integrals and their Convergence",
+        "lectures": [
+          {
+            "title": "Comparison Test for Improper Integrals",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=30321",
+            "pdfFileUrl": "https://lms-assets.miva.university/Week_9_Comparison_Test_for_Improper_Integrals_(PDF).pdf"
+          }
+        ],
+        "assessments": [
+          "End-of-Semester Assessment"
+        ]
+      },
+      {
+        "week": 10,
+        "title": "Application of Definite Integrals (Areas)",
+        "lectures": [
+          {
+            "title": "Definite Integrals Area Between Curves",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=30334",
+            "pdfFileUrl": "https://lms-assets.miva.university/Week_10_Definite_Integrals_Area_Between_Curves_(PDF).pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 11,
+        "title": "Application of Definite Integrals (Volumes)",
+        "lectures": [
+          {
+            "title": "Definite Integrals Volume of Solids of Revolution",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=30347",
+            "pdfFileUrl": "https://lms-assets.miva.university/Week_11_Definite_Integrals_Volume_of_Solids_of_Revolution_(PDF).pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 12,
+        "title": "Application of Integration to Real-life Problems",
+        "lectures": [
+          {
+            "title": "Review of Key Concepts and Practical Problem-Solving",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=30356",
+            "pdfFileUrl": "https://lms-assets.miva.university/Week_12_Review_of_Key_Concepts_and_Practical_Problem_Solving_(PDF)_(1).pdf"
+          }
+        ],
+        "assessments": []
+      }
+    ]
+  },
+  {
+    "code": "PHY 102",
+    "title": "General Physics II",
+    "units": 2,
+    "weeks": [
+      {
+        "week": 1,
+        "title": "Methods of Charging",
+        "lectures": [
+          {
+            "title": "Methods of Charging",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=20664",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=20665",
+            "pdfFileUrl": "https://lms-assets.miva.university/9325-PHY102_Y1_02_01_Methods%2Bof%2BCharging.pptx.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 2,
+        "title": "Superposition of Forces & Electric Field",
+        "lectures": [
+          {
+            "title": "Superposition of Forces & Electric Field",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=20669",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=20670",
+            "pdfFileUrl": "https://lms-assets.miva.university/8747-Week%2B2_%2BSuperposition%2Bof%2Bforce%2Band%2BElectric%2BField%2B%2528PDF%2529.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 3,
+        "title": "Electromotive Force",
+        "lectures": [
+          {
+            "title": "Electromotive Force",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=20674",
+            "pdfFileUrl": "https://lms-assets.miva.university/8749-Week%2B3_%2BElectromotive%2BForce%2B%2528PDF%2529.pdf"
+          },
+          {
+            "title": "Energy In Electric Fields",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=20675",
+            "pdfFileUrl": "https://lms-assets.miva.university/8748-Week%2B3_%2BEnergy%2BIn%2BElectric%2BFields%2B%2528PDF%2529.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 4,
+        "title": "Electric Dipoles",
+        "lectures": [
+          {
+            "title": "Electric Dipoles",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=20680",
+            "pdfFileUrl": "https://lms-assets.miva.university/8752-Week%2B4_%2BElectric%2BDipoles%2B%2528PDF%2529.pdf"
+          },
+          {
+            "title": "Analysis of DC Circuits",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=20681",
+            "pdfFileUrl": "https://lms-assets.miva.university/8751-Week%2B4_%2BAnalysis%2Bof%2BDC%2BCircuits%2B%2528PDF%2529.pdf"
+          }
+        ],
+        "assessments": [
+          "Mid-Semester Assessment"
+        ]
+      },
+      {
+        "week": 5,
+        "title": "Kirchoff’s law",
+        "lectures": [
+          {
+            "title": "Kirchoff’s law",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=20686",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=20687",
+            "pdfFileUrl": "https://lms-assets.miva.university/7196-Kirchoff%25E2%2580%2599s%2Blaw%2B%2528PDF%2529.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 6,
+        "title": "Peak and RMS Values of Current & Voltage",
+        "lectures": [
+          {
+            "title": "Peak and RMS Values of Current & Voltage",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=20691",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=20692",
+            "pdfFileUrl": "https://lms-assets.miva.university/8754-Week%2B6_%2BPeak%2Band%2BRMS%2BValues%2Bof%2BCurrent%2B%2526%2BVoltage%2B%2528PDF%2529.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 7,
+        "title": "Power in an AC Circuit",
+        "lectures": [
+          {
+            "title": "Power in an AC Circuit",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=29797",
+            "pdfFileUrl": "https://lms-assets.miva.university/PHY_102_Week_7_Power_in_an_AC_Circuit_(PDF).pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 8,
+        "title": "Magnetic Dipoles",
+        "lectures": [
+          {
+            "title": "Magnetic Dipoles",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=29799",
+            "pdfFileUrl": "https://lms-assets.miva.university/PHY_102_Week_8_Magnetic_Dipoles_(PDF).pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 9,
+        "title": "Electromagnetism",
+        "lectures": [
+          {
+            "title": "Lorentz Force",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=29801",
+            "pdfFileUrl": "https://lms-assets.miva.university/PHY_102_Week_9_Lorentz_Force_(PDF).pdf"
+          }
+        ],
+        "assessments": [
+          "End-of-Semester Assessment"
+        ]
+      },
+      {
+        "week": 10,
+        "title": "Electromagnetic Induction",
+        "lectures": [
+          {
+            "title": "Electromagnetic Induction",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=29803",
+            "pdfFileUrl": "https://lms-assets.miva.university/PHY_102_Week_10_Electromagnetic_Induction_(PDF).pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 11,
+        "title": "Faraday's Law and Lenz's Law",
+        "lectures": [
+          {
+            "title": "Faraday's Law and Lenz's Law",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=39391",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=29805",
+            "pdfFileUrl": "https://lms-assets.miva.university/PHY_102_Week_11_Faraday_s_Law_and_Lenz_s_Law_(PDF).pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 12,
+        "title": "Step Up and Step Down Transformer",
+        "lectures": [
+          {
+            "title": "Step Up and Step Down Transformer",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=52750",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=29807",
+            "pdfFileUrl": "https://lms-assets.miva.university/PHY_102_Week_12_Step_Up_and_Step_Down_Transformer_(PDF).pdf"
+          }
+        ],
+        "assessments": []
+      }
+    ]
+  },
+  {
+    "code": "PHY 108",
+    "title": "General Physics Practical II",
+    "units": 1,
+    "weeks": [
+      {
+        "week": 1,
+        "title": "Introduction to General Practical Physics II",
+        "lectures": [
+          {
+            "title": "Review Equation of a Straight Line and Error",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=20697",
+            "pdfFileUrl": "https://lms-assets.miva.university/8736-Review%2Bof%2BEquation%2Bof%2Ba%2BStraight%2BLine%2Band%2BErrors.pptx.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 2,
+        "title": "Introduction to Ohmic Resistance",
+        "lectures": [
+          {
+            "title": "Experiment to Verify Ohm's Law",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=20701",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=20702",
+            "pdfFileUrl": "https://lms-assets.miva.university/6145-Experiment%2Bto%2BVerify%2BOhm%2527s%2BLaw.pptx.pdf"
+          },
+          {
+            "title": "Introduction to Thermistors",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=52712",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 3,
+        "title": "Introduction to Non-Ohmic Resistance",
+        "lectures": [
+          {
+            "title": "Experiment to Verify Nonlinear Relationship Between Current and Voltage in a Non-Ohmic Resistor",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=20707",
+            "pdfFileUrl": "https://lms-assets.miva.university/8730-Experiment%2Bto%2BVerify%2BNonlinear%2BRelationship%2BBetween%2BCurrent%2Band%2BVoltage%2Bin%2Ba%2BNon-Ohmic%2BResistor.pptx.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 4,
+        "title": "Overview of Kirchhoff's Current Law",
+        "lectures": [
+          {
+            "title": "Experiment on Verification of Kirchhoff's Current Laws",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=20711",
+            "pdfFileUrl": "https://lms-assets.miva.university/8727-Experiment%2Bon%2BVerification%2Bof%2BKirchhoff%2527s%2BCurrent%2BLaws.pptx.pdf"
+          }
+        ],
+        "assessments": [
+          "Mid-Semester Assessment"
+        ]
+      },
+      {
+        "week": 5,
+        "title": "Overview of Kirchoff's Voltage Law",
+        "lectures": [
+          {
+            "title": "Experiment on Verification of Kirchhoff's Voltage Laws",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=20715",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=20716",
+            "pdfFileUrl": "https://lms-assets.miva.university/7187-Experiment%2Bon%2BVerification%2Bof%2BKirchhoff%2527s%2BVoltage%2BLaw.pptx.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 6,
+        "title": "Overview of Charging a Capacitor",
+        "lectures": [
+          {
+            "title": "Experiment on Charging a Capacitor",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=20720",
+            "pdfFileUrl": "https://lms-assets.miva.university/8721-Experiment%2Bon%2BCharging%2Ba%2BCapacitor.pptx.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 7,
+        "title": "Overview of Discharging a Capacitor",
+        "lectures": [
+          {
+            "title": "Experiment on Discharging a Capacitor",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=49677",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=29955",
+            "pdfFileUrl": "https://lms-assets.miva.university/PHY_108_Experiment_on_Discharging_a_Capacitor.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 8,
+        "title": "Overview of Boyle's Law",
+        "lectures": [
+          {
+            "title": "Experiment to Verify Boyle's Law",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=49696",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=30018",
+            "pdfFileUrl": "https://lms-assets.miva.university/PHY_108_Experiment_to_Verify_Boyle_s_Law.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 9,
+        "title": "Overview of Specific Heat",
+        "lectures": [
+          {
+            "title": "Experiment to Determine the Specific Heat of a Solid",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=30048",
+            "pdfFileUrl": "https://lms-assets.miva.university/PHY_108_Experiment_to_Determine_the_Specific-Heat_of_a_Solid.pdf"
+          }
+        ],
+        "assessments": [
+          "End-of-Semester Assessment"
+        ]
+      },
+      {
+        "week": 10,
+        "title": "Introduction to Magnetic Moment",
+        "lectures": [
+          {
+            "title": "Experiment to Determine the Magnetic Moment of a Bar Magnet",
+            "kind": "pdf",
+            "url": null,
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=30098",
+            "pdfFileUrl": "https://lms-assets.miva.university/PHY_108_Experiment_to_Determine_the_Magnetic_Moment_of_a_Bar_Magnet.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 11,
+        "title": "Introduction to Magnetic Field",
+        "lectures": [
+          {
+            "title": "Experiment to Determine the Magnitude of the Magnetic Permeability of Free Space",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=49725",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=30122",
+            "pdfFileUrl": "https://lms-assets.miva.university/PHY_108_Experiment_to_Determine_the_Magnitude_of_the_Magnetic_Permeability_of_Free_Space.pdf"
+          },
+          {
+            "title": "Applications of Magnet",
+            "kind": "interactive_learning",
+            "url": "https://lms.miva.university/mod/url/view.php?id=52776",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 12,
+        "title": "Overview of Young's Modulus",
+        "lectures": [
+          {
+            "title": "Experiment to Determine the Young Modulus of a Metallic Rod",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=49776",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=30181",
+            "pdfFileUrl": "https://lms-assets.miva.university/PHY_108_Experiment_to_Determine_the_Young_Modulus_of_a_Metallic_Rod.pdf"
+          }
+        ],
+        "assessments": []
+      }
+    ]
+  },
+  {
+    "code": "COS 102",
+    "title": "Introduction to Problem-Solving",
+    "units": 3,
+    "weeks": [
+      {
+        "week": 1,
+        "title": "Understanding the Problem",
+        "lectures": [
+          {
+            "title": "Introduction to problem-solving I",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15668",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15669",
+            "pdfFileUrl": "https://lms-assets.miva.university/6306-Introduction%2Bto%2BProblem-Solving%2BI.pptx.pdf"
+          },
+          {
+            "title": "Introduction to problem-solving II",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15670",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15671",
+            "pdfFileUrl": "https://lms-assets.miva.university/6307-Introduction%2Bto%2Bproblem-solving%2BII.pptx.pdf"
+          },
+          {
+            "title": "Lab 1: Installation",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28599",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 2,
+        "title": "An Overview of Problem Solving Strategies",
+        "lectures": [
+          {
+            "title": "Understanding problems and problem types",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15675",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15676",
+            "pdfFileUrl": "https://lms-assets.miva.university/6372-Understanding%2Bproblems%2Band%2Bproblem%2Btypes.pptx.pdf"
+          },
+          {
+            "title": "Problem solving strategies",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15677",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15678",
+            "pdfFileUrl": "https://lms-assets.miva.university/6360-Problem%2Bsolving%2Bstrategies%2B.pptx.pdf"
+          },
+          {
+            "title": "Lab 2: Introduction to Problem Solving",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/forum/view.php?id=53277",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 3,
+        "title": "Divide and Conquer",
+        "lectures": [
+          {
+            "title": "Computational approaches to problem solving I",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15683",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15684",
+            "pdfFileUrl": "https://lms-assets.miva.university/6330-COMPUTATIONAL%2BAPPROACHES%2BTO%2BPROBLEM%2BSOLVING%2BI.pptx.pdf"
+          },
+          {
+            "title": "Computational approaches to problem solving II",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15685",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15686",
+            "pdfFileUrl": "https://lms-assets.miva.university/6314-COMPUTATIONAL%2BAPPROACHES%2BTO%2BPROBLEM%2BSOLVING%2BII.pptx.pdf"
+          },
+          {
+            "title": "Lab 3: Developing Tools for Problem Solving Logic",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28604",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 4,
+        "title": "Algorithm Concept",
+        "lectures": [
+          {
+            "title": "Algorithms I",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15690",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15691",
+            "pdfFileUrl": "https://lms-assets.miva.university/6313-ALGORITHM%2BI.pptx.pdf"
+          },
+          {
+            "title": "Algorithms II",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15692",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15693",
+            "pdfFileUrl": "https://lms-assets.miva.university/6312-Algorithms%2BII.pptx.pdf"
+          },
+          {
+            "title": "Lab 4: How to Write a Program",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28609",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": [
+          "Mid-Semester Assessment",
+          "Lab Assessment"
+        ]
+      },
+      {
+        "week": 5,
+        "title": "Flowchart Concepts",
+        "lectures": [
+          {
+            "title": "Flowcharts I",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15697",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15698",
+            "pdfFileUrl": "https://lms-assets.miva.university/6857-Flowcharts%2BI.pptx.pdf"
+          },
+          {
+            "title": "Flowcharts II",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15699",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15700",
+            "pdfFileUrl": "https://lms-assets.miva.university/6858-Flowcharts%2BII.pptx.pdf"
+          },
+          {
+            "title": "Lab 5: Program Coding",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28618",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 6,
+        "title": "Pseudocode",
+        "lectures": [
+          {
+            "title": "Pseudocodes I",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15704",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15705",
+            "pdfFileUrl": "https://lms-assets.miva.university/6863-Pseudocodes%2BI.pptx.pdf"
+          },
+          {
+            "title": "Pseudocodes II",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=15706",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=15707",
+            "pdfFileUrl": "https://lms-assets.miva.university/6864-Pseudocodes%2BII.pptx.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 7,
+        "title": "Program Objects Concept",
+        "lectures": [
+          {
+            "title": "Data Types, Variables and Operators",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28636",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=28794",
+            "pdfFileUrl": "https://lms-assets.miva.university/Data%20Types%2C%20Variables%20and%20Operators.pptx%20(2).pdf"
+          },
+          {
+            "title": "Program Objects",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28657",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=28803",
+            "pdfFileUrl": "https://lms-assets.miva.university/Program%20Objects.pptx.pdf"
+          },
+          {
+            "title": "Lab 7: Program Testing and Debugging",
+            "kind": "lab",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28681",
+            "pdfUrl": null,
+            "pdfFileUrl": null
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 8,
+        "title": "Abstraction Concepts",
+        "lectures": [
+          {
+            "title": "Abstraction Concepts",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28687",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=28700",
+            "pdfFileUrl": "https://lms-assets.miva.university/Abstraction.pptx.pdf"
+          },
+          {
+            "title": "Functions and Modules",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28709",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=28827",
+            "pdfFileUrl": "https://lms-assets.miva.university/Functions%20and%20Modules.pptx%20(1).pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 9,
+        "title": "Statements and Blocks",
+        "lectures": [
+          {
+            "title": "Boolean Expressions and Statements",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28731",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=28841",
+            "pdfFileUrl": "https://lms-assets.miva.university/BOOLEAN%20EXPRESSIONS%20AND%20STATEMENTS.pptx%20(1).pdf"
+          },
+          {
+            "title": "Control Flow",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28751",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=28849",
+            "pdfFileUrl": "https://lms-assets.miva.university/CONTROL%20FLOW.pptx.pdf"
+          }
+        ],
+        "assessments": [
+          "End-of-Semester Assessment"
+        ]
+      },
+      {
+        "week": 10,
+        "title": "Recursion Concepts",
+        "lectures": [
+          {
+            "title": "Arrays and Recursion I",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28861",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=28865",
+            "pdfFileUrl": "https://lms-assets.miva.university/ARRAYS%20AND%20RECURSION%20I.pptx.pdf"
+          },
+          {
+            "title": "Recursion II",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28868",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=28874",
+            "pdfFileUrl": "https://lms-assets.miva.university/RECURSION%20II.pptx.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 11,
+        "title": "Decomposition and Modularisation Concepts",
+        "lectures": [
+          {
+            "title": "Software Design Concepts",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28890",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=28894",
+            "pdfFileUrl": "https://lms-assets.miva.university/SOFTWARE%20DESIGN%20CONCEPTS.pptx.pdf"
+          },
+          {
+            "title": "Decomposition and Modularisation",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28902",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=28909",
+            "pdfFileUrl": "https://lms-assets.miva.university/DECOMPOSITION%20AND%20MODULARIZATION.pptx.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 12,
+        "title": "Software Testing Life Cycle",
+        "lectures": [
+          {
+            "title": "Software Testing Life Cycle and Debugging",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28955",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=28958",
+            "pdfFileUrl": "https://lms-assets.miva.university/SOFTWARE%20TESTING%20LIFE%20CYCLE%20AND%20DEBUGGING.pptx.pdf"
+          },
+          {
+            "title": "Software Testing Methods",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=28975",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=28990",
+            "pdfFileUrl": "https://lms-assets.miva.university/SOFTWARE%20TESTING%20METHODS.pptx.pdf"
+          }
+        ],
+        "assessments": []
+      }
+    ]
+  },
+  {
+    "code": "GST 112",
+    "title": "Nigerian Peoples and Culture",
+    "units": 2,
+    "weeks": [
+      {
+        "week": 1,
+        "title": "Conceptual Clarification",
+        "lectures": [],
+        "assessments": []
+      },
+      {
+        "week": 2,
+        "title": "Nigerian History, Culture and Art up to 1800",
+        "lectures": [
+          {
+            "title": "Intergroup Relations Among Precolonial Nigerian People",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=21992",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=21993",
+            "pdfFileUrl": "https://lms-assets.miva.university/9273-Intergroup%2BRelations%2BAmong%2BPrecolonial%2BNigerian%2BPeople.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 3,
+        "title": "Nigeria under Colonial Rule",
+        "lectures": [
+          {
+            "title": "The Slave Trade",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=21997",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=21998",
+            "pdfFileUrl": "https://lms-assets.miva.university/9498-GST112LL_Y1_01_02_%2BThe%2BSlave%2BTrade.pptx.pdf"
+          },
+          {
+            "title": "Legitimate Trade to Formal Occupation",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=21999",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=22000",
+            "pdfFileUrl": "https://lms-assets.miva.university/9499-GST112LL_Y1_01_03_Legitimate%2BTrade%2Bto%2BFormal%2BOccupation.pptx.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 4,
+        "title": "Evolution of Nigeria as a Political Unit",
+        "lectures": [
+          {
+            "title": "Constitutional Development",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=22004",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=22005",
+            "pdfFileUrl": "https://lms-assets.miva.university/9500-GST112LL_Y1_01_04_Constitutional%2BDevelopment%2B.pptx.pdf"
+          },
+          {
+            "title": "Formation of Political Parties and the Quest for Independence",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=22006",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=22007",
+            "pdfFileUrl": "https://lms-assets.miva.university/9501-GST112LL_Y1_01_05_Formation%2Bof%2BPolitical%2BParties%2Band%2Bthe%2BQuest%2Bfor%2BIndependence.pptx.pdf"
+          }
+        ],
+        "assessments": [
+          "Mid-Semester Assessment"
+        ]
+      },
+      {
+        "week": 5,
+        "title": "Nigeria and the Challenges of Nation Building",
+        "lectures": [
+          {
+            "title": "Nigeria from Independence to the Nigeria Civil War",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=22012",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=22013",
+            "pdfFileUrl": "https://lms-assets.miva.university/9502-GST112LL_Y1_01_06_Nigeria%2Bfrom%2Bindependence%2Bto%2Bthe%2BNigeria%2BCivil%2BWar.pptx.pdf"
+          },
+          {
+            "title": "Military in Nigeria Politics",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=22014",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=22015",
+            "pdfFileUrl": "https://lms-assets.miva.university/9503-GST112LL_Y1_01_07_MILITARY%2BIN%2BNIGERIA%2BPOLITICS.pptx.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 6,
+        "title": "Concept of Trade and Economic Self-Reliance",
+        "lectures": [
+          {
+            "title": "Nigeria’s Modern Economic Realities",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=22020",
+            "pdfUrl": "https://lms.miva.university/mod/page/view.php?id=22021",
+            "pdfFileUrl": "https://lms-assets.miva.university/9504-GST112LL_Y1_01_08_Nigeria%2Bmodern%2Beconomic%2Brealities.pptx.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 7,
+        "title": "Social Justices and National Development",
+        "lectures": [
+          {
+            "title": "Human Right Abuses in Nigeria",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=29430",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=49383",
+            "pdfFileUrl": "https://lms-assets.miva.university/GST112_NPC_Wk7_Human-Rights-Abuse.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 8,
+        "title": "Judiciary and Fundamental Rights",
+        "lectures": [
+          {
+            "title": "Citizenship and Civic Responsibilities and Pattern of Citizenship Acquisition",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=29460",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=49394",
+            "pdfFileUrl": "https://lms-assets.miva.university/GST112_NPC_Wk8_Citizenship-and-Civic-Responsibilities-and-Pattern-of-Citizenship-acquisition.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 9,
+        "title": "Re-orientation, Moral and National Values",
+        "lectures": [
+          {
+            "title": "Reorientation Strategies",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=29528",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=49403",
+            "pdfFileUrl": "https://lms-assets.miva.university/GST112_NPC_Wk9_Reorientation-Agencies.pdf"
+          }
+        ],
+        "assessments": [
+          "End-of-Semester Assessment"
+        ]
+      },
+      {
+        "week": 10,
+        "title": "Current Socio-Political and Cultural Developments in Nigeria",
+        "lectures": [
+          {
+            "title": "Nigeria's Pop Culture",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=29581",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=49435",
+            "pdfFileUrl": "https://lms-assets.miva.university/GST112_NPC_Wk9_Nigeria_s-Pop-Culture.pdf"
+          },
+          {
+            "title": "Police Brutality, ENDSARS Crisis, the 2023 Election and Youth Political Reawakening",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=29585",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=49448",
+            "pdfFileUrl": "https://lms-assets.miva.university/GST112_NPC_Wk10_POLICE-BRUTALITY-ENDSARS-CRISIS-THE-2023-ELECTION-AND-YOUTH-POLITICAL-AWAKENING.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 11,
+        "title": "Individuals and National Development",
+        "lectures": [
+          {
+            "title": "Makers of Nigeria",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=29634",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=49456",
+            "pdfFileUrl": "https://lms-assets.miva.university/GST112_NPC_Wk11_Makers-of-Nigeria.pdf"
+          }
+        ],
+        "assessments": []
+      },
+      {
+        "week": 12,
+        "title": "Negative Attitudes and Conducts",
+        "lectures": [
+          {
+            "title": "Social Vices: Cultism, Kidnapping, Armed Robbery",
+            "kind": "video_lecture",
+            "url": "https://lms.miva.university/mod/page/view.php?id=29671",
+            "pdfUrl": "https://lms.miva.university/mod/url/view.php?id=49479",
+            "pdfFileUrl": "https://lms-assets.miva.university/GST112_NPC_Wk12_Kidnapping-Armed-Robbery.pdf"
+          }
+        ],
+        "assessments": []
+      }
+    ]
+  }
+]

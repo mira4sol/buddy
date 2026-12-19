@@ -41,7 +41,7 @@ Before writing anything new, search for it. Each of these exists **once**:
 | API request/response shapes | zod schemas (`server/src/utils/dto/` → `shared/` when added) |
 | DB shapes | `server/src/db/schema.ts` |
 | Env vars | `server/src/utils/constants/Env.ts` (zod-validated) |
-| Constants (seat count 6, team size 7, XP per item, prize 200, timezone `Africa/Lagos`) | `server/src/utils/constants/` |
+| Constants (levels, coins, stars, badges, session length) | `server/src/utils/constants/` |
 | API envelope | `apiResponse()` in `server/src/utils/api.helpers.ts` |
 | HTTP errors | the `AppError` classes + `errorHandler` middleware |
 | Week/date maths | one module (`utils/dates.ts` / `lib/dates.ts`) |

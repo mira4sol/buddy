@@ -1,0 +1,27 @@
+import { Router } from 'express'
+import * as admin from '@/controllers/admin.controller'
+import { requireAdmin } from '@/middlewares/auth'
+
+export const adminRoutes = Router()
+  .use(requireAdmin)
+  .get('/overview', admin.overview)
+  .get('/users', admin.users)
+  .get('/invites', admin.invites)
+  .post('/invites', admin.createAdminInvite)
+  .post('/invites/:id/revoke', admin.revokeAdminInvite)
+  .get('/universities', admin.universities)
+  .post('/universities', admin.createUniversity)
+  .patch('/universities/:id', admin.updateUniversity)
+  .post('/universities/:id/calendars', admin.createAcademicCalendar)
+  .patch('/universities/:id/calendars/:calendarId', admin.updateAcademicCalendar)
+  .delete('/universities/:id/calendars/:calendarId', admin.deleteAcademicCalendar)
+  .get('/academic', admin.academic)
+  .post('/schools', admin.createSchool)
+  .patch('/schools/:id', admin.renameSchool)
+  .delete('/schools/:id', admin.deleteSchool)
+  .post('/departments', admin.createDepartment)
+  .patch('/departments/:id', admin.updateDepartment)
+  .delete('/departments/:id', admin.deleteDepartment)
+  .post('/classes', admin.createClass)
+  .patch('/classes/:id', admin.renameClass)
+  .delete('/classes/:id', admin.deleteClass)

@@ -1,66 +1,85 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronRight, Clock, Flame, Library, Pencil, ShieldCheck } from 'lucide-react'
-import { useMe } from '#/hooks/useMe'
-import { badgeImage, badges, me, person, semester, team, yourStars } from '#/lib/sample-data'
-import { useSemesterProgress } from './useSemesterProgress'
+import { CalendarCheck, ChevronRight, Flame, Library, Pencil, ShieldCheck } from 'lucide-react'
+import { useState } from 'react'
 import { cn } from '#/lib/cn'
+import { formatNumber } from '#/lib/date'
+import { plural } from '#/lib/labels'
+import { useMe, useMyStats } from '#/hooks/me/useMe'
+import { useTerm } from '#/hooks/study/useTerm'
 import { Avatar } from '#/components/ui/Avatar'
 import { Card } from '#/components/ui/Card'
 import { Coin } from '#/components/ui/Coin'
 import { ProgressBar } from '#/components/ui/ProgressBar'
 import { ProgressRing } from '#/components/ui/ProgressRing'
 import { Stars } from '#/components/ui/Stars'
-import { useProfile } from './useProfile'
-import type React from 'react'
+import { EditProfileSheet } from './EditProfileSheet'
 
-export const ProfileHeader = () => (
-  <div className="flex flex-col items-center gap-1.5">
-    <div className="relative">
-      <Avatar src={person('you').avatar} size={104} ring="var(--color-ink)" />
-      <button
-        type="button"
-        aria-label="Edit profile"
-        className="absolute bottom-0 right-0 flex size-8 items-center justify-center rounded-full bg-white shadow"
-      >
-        <Pencil size={15} />
-      </button>
-    </div>
-    <h1 className="text-[28px] font-bold tracking-[-0.6px]">{me.name}</h1>
-    <div className="text-[13px] text-ink-2">
-      {me.programme} · Team {team.name}
-    </div>
-  </div>
-)
+export const badgeImage = (id: string) => `/img/badge_${id}.jpg`
 
-export const LevelCard = () => {
-  const { xpToNext, levelPct } = useProfile()
+export const ProfileHeader = () => {
+  const me = useMe()
+  const [editing, setEditing] = useState(false)
   return (
-    <Card className="flex flex-col gap-2.5 p-4">
-      <div className="flex justify-between">
-        <span className="text-[17px] font-semibold">Level {me.level}</span>
-        <span className="text-[13px] text-ink-2">
-          {xpToNext} XP to Level {me.level + 1}
-        </span>
+    <div className="flex flex-col items-center gap-1.5">
+      <div className="relative">
+        <Avatar name={me.name} src={me.avatar} size={104} ring="var(--color-ink)" />
+        <button
+          type="button"
+          aria-label="Edit your account"
+          onClick={() => setEditing(true)}
+          className="absolute bottom-0 right-0 flex size-8 items-center justify-center rounded-full bg-white shadow"
+        >
+          <Pencil size={15} />
+        </button>
       </div>
-      <ProgressBar pct={levelPct} height={8} label="Level progress" />
-    </Card>
+      <h1 className="text-center text-[28px] font-bold tracking-[-0.6px]">{me.name}</h1>
+      <div className="text-center text-[13px] text-ink-2">
+        {me.class?.programme} · {me.class?.group?.name ?? 'No study group'}
+      </div>
+      <EditProfileSheet open={editing} onClose={() => setEditing(false)} />
+    </div>
   )
 }
 
+/** "40 XP to Level 4" with the bar. */
+export const LevelProgress = ({ className }: { className?: string }) => {
+  const { xp, level, levelXp, nextLevelXp } = useMyStats()
+  return (
+    <div className={cn('flex flex-col gap-2.5', className)}>
+      <div className="flex items-baseline justify-between">
+        <span className="text-[17px] font-semibold">Level {level}</span>
+        <span className="text-[13px] text-ink-2">
+          {formatNumber(nextLevelXp - xp)} XP to Level {level + 1}
+        </span>
+      </div>
+      <ProgressBar pct={(xp - levelXp) / (nextLevelXp - levelXp)} height={8} label="Level progress" />
+    </div>
+  )
+}
+
+export const LevelCard = () => (
+  <Card className="p-4">
+    <LevelProgress />
+  </Card>
+)
+
 const linkCardClass = 'flex items-center gap-3 rounded-[20px] bg-surface p-3.5 text-left shadow-card'
 
-export const StarsLinkCard = () => (
-  <Link to="/ranks/stars" className={linkCardClass}>
-    <Stars n={yourStars.level} />
-    <span className="flex-1">
-      <span className="block text-[15px] font-semibold">
-        {yourStars.title} · {yourStars.type}
+export const StarsLinkCard = () => {
+  const { stars } = useMyStats()
+  return (
+    <Link to="/ranks/stars" className={linkCardClass}>
+      <Stars n={stars.level} />
+      <span className="flex-1">
+        <span className="block text-[15px] font-semibold">
+          {stars.title} · {stars.type}
+        </span>
+        <span className="block text-[12px] text-ink-2">Reader stars</span>
       </span>
-      <span className="block text-[12px] text-ink-2">Reader stars</span>
-    </span>
-    <ChevronRight size={18} className="text-ink-3" />
-  </Link>
-)
+      <ChevronRight size={18} className="text-ink-3" />
+    </Link>
+  )
+}
 
 const ConsoleCard = ({ to, icon: Icon, title, sub }: { to: '/admin' | '/class'; icon: typeof ShieldCheck; title: string; sub: string }) => (
   <Link to={to} className={cn(linkCardClass, 'bg-ink text-white')}>
@@ -77,13 +96,13 @@ const ConsoleCard = ({ to, icon: Icon, title, sub }: { to: '/admin' | '/class'; 
 
 /** The mobile way into the consoles, for the people allowed in. */
 export const ConsoleLinkCards = () => {
-  const access = useMe()
+  const me = useMe()
   return (
     <>
-      {access.canManageMyClass ? (
+      {me.canManageMyClass ? (
         <ConsoleCard to="/class" icon={Library} title="Class console" sub="Courses, weekly topics and study groups" />
       ) : null}
-      {access.isAdmin ? (
+      {me.isAdmin ? (
         <ConsoleCard to="/admin" icon={ShieldCheck} title="Admin console" sub="Users, invite links and analytics" />
       ) : null}
     </>
@@ -91,14 +110,14 @@ export const ConsoleLinkCards = () => {
 }
 
 export const ProgressLinkCard = () => {
-  const { done, pct } = useSemesterProgress()
+  const term = useTerm()
   return (
     <Link to="/me/progress" className={linkCardClass}>
-      <ProgressRing pct={pct} size={30} stroke={4} />
+      <ProgressRing pct={term.termPct} size={30} stroke={4} />
       <span className="flex-1">
-        <span className="block text-[15px] font-semibold">LMS progress</span>
+        <span className="block text-[15px] font-semibold">Semester progress</span>
         <span className="block text-[12px] text-ink-2">
-          {done} of {semester.totalItems} items marked done
+          {term.weeksDone} of {term.weeksTotal} course weeks · read up to week {term.readWeek}
         </span>
       </span>
       <ChevronRight size={18} className="text-ink-3" />
@@ -106,49 +125,56 @@ export const ProgressLinkCard = () => {
   )
 }
 
-const statIcon: Record<string, React.ReactNode> = {
-  streak: <Flame size={20} fill="var(--color-ink)" />,
-  coins: <Coin className="size-5" />,
-  library: <Clock size={20} />,
+/** The three numbers under a profile. */
+export const useProfileTiles = () => {
+  const { streak, coins, weeksDone } = useMyStats()
+  return [
+    { id: 'streak', icon: <Flame size={20} fill="var(--color-hl)" />, value: plural(streak.current, 'day'), label: `Streak · best ${streak.best}` },
+    { id: 'coins', icon: <Coin className="size-5" />, value: formatNumber(coins), label: 'Coins' },
+    { id: 'weeks', icon: <CalendarCheck size={20} />, value: formatNumber(weeksDone), label: 'Weeks finished' },
+  ]
 }
 
-export const StatTiles = () => {
-  const { stats } = useProfile()
+export const StatTiles = () => (
+  <div className="grid grid-cols-3 gap-2.5">
+    {useProfileTiles().map((tile) => (
+      <Card key={tile.id} className="flex flex-col gap-1 rounded-[20px] p-3.5">
+        {tile.icon}
+        <span className="text-[20px] font-semibold">{tile.value}</span>
+        <span className="text-[12px] text-ink-2">{tile.label}</span>
+      </Card>
+    ))}
+  </div>
+)
+
+export const BadgesCard = () => {
+  const { badges } = useMyStats()
   return (
-    <div className="grid grid-cols-3 gap-2.5">
-      {stats.map((stat) => (
-        <Card key={stat.id} className="flex flex-col gap-1 rounded-[20px] p-3.5">
-          {statIcon[stat.id]}
-          <span className="text-[22px] font-semibold">{stat.value}</span>
-          <span className="text-[12px] text-ink-2">{stat.label}</span>
-        </Card>
-      ))}
-    </div>
+    <Card className="p-4">
+      <div className="mb-3 flex justify-between">
+        <span className="text-[17px] font-semibold">Badges</span>
+        <span className="text-[13px] text-ink-2">
+          {badges.filter((b) => b.earned).length} of {badges.length}
+        </span>
+      </div>
+      <ul className="grid grid-cols-3 gap-y-4">
+        {badges.map((badge) => (
+          <li key={badge.id} className="flex flex-col items-center gap-1 text-center">
+            <img
+              src={badgeImage(badge.id)}
+              alt=""
+              width={64}
+              height={64}
+              className={cn('size-16 rounded-full object-cover', !badge.earned && 'opacity-35 grayscale')}
+            />
+            <span className={cn('text-[13px] font-semibold', !badge.earned && 'text-ink-3')}>
+              {badge.name}
+              {badge.earned ? null : <span className="sr-only"> (locked)</span>}
+            </span>
+            <span className="text-[11px] text-ink-3">{badge.sub}</span>
+          </li>
+        ))}
+      </ul>
+    </Card>
   )
 }
-
-export const BadgesCard = () => (
-  <Card className="p-4">
-    <div className="mb-3 flex justify-between">
-      <span className="text-[17px] font-semibold">Badges</span>
-      <span className="text-[13px] text-ink-2">
-        {badges.filter((b) => b.earned).length} of {badges.length}
-      </span>
-    </div>
-    <ul className="grid grid-cols-3 gap-y-4">
-      {badges.map((badge) => (
-        <li key={badge.id} className="flex flex-col items-center gap-1 text-center">
-          <img
-            src={badgeImage(badge.id)}
-            alt=""
-            width={64}
-            height={64}
-            className={cn('size-16 rounded-full object-cover', !badge.earned && 'opacity-35 grayscale')}
-          />
-          <span className={cn('text-[13px] font-semibold', !badge.earned && 'text-ink-3')}>{badge.name}</span>
-          <span className="text-[11px] text-ink-3">{badge.earned ? badge.sub : 'Locked'}</span>
-        </li>
-      ))}
-    </ul>
-  </Card>
-)

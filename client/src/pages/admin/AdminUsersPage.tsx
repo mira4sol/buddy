@@ -1,37 +1,39 @@
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { Download, Flame, Search, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '#/lib/cn'
 import { formatDaysAgo, formatNumber, formatShortDay, percent } from '#/lib/date'
-import { initials } from '#/lib/initials'
-import { roleLabel } from '#/lib/sample-admin'
+import { downloadFile, toCsv } from '#/lib/csv'
+import { roleLabel } from '#/lib/labels'
+import { adminQueries } from '#/hooks/admin/queries'
 import { useToday } from '#/hooks/useToday'
 import { useIsDesktop } from '#/hooks/useIsDesktop'
-import { useAcademicStore, useSchoolName } from '#/store/useAcademicStore'
-import { useClassStore } from '#/store/useClassStore'
-import { useToastStore } from '#/store/useToastStore'
 import { Avatar } from '#/components/ui/Avatar'
 import { buttonClass } from '#/components/ui/Button'
 import { Card } from '#/components/ui/Card'
 import { ProgressBar } from '#/components/ui/ProgressBar'
 import { SegmentedControl } from '#/components/ui/SegmentedControl'
 import { Tag } from '#/components/ui/Tag'
-import type { AdminUser, UserRole } from '#/types/study'
+import type { AdminUser } from '#/types/api'
 import { AdminScreen } from './AdminScreen'
-import { MemberGroupSheet } from './MemberGroupSheet'
-import { isInactive, useUserFilters } from './useUserFilters'
-import type { ActivityFilter, RoleFilter, UserSort } from './useUserFilters'
+import { MemberSheet } from './MemberSheet'
+import { isInactive, roleOf, useUserFilters } from './useUserFilters'
+import type { ActivityFilter, RoleFilter, UserRole, UserSort } from './useUserFilters'
+
+const labels: Record<UserRole, string> = { ...roleLabel, admin: 'Admin' }
 
 const RoleTag = ({ role }: { role: UserRole }) =>
   role === 'student' ? (
-    <Tag>{roleLabel[role]}</Tag>
+    <Tag>{labels[role]}</Tag>
   ) : (
     <Tag tone="ink" className={role === 'admin' ? 'text-hl' : undefined}>
-      {roleLabel[role]}
+      {labels[role]}
     </Tag>
   )
 
 const LastActive = ({ user, today }: { user: AdminUser; today: string }) => {
   const inactive = isInactive(user, today)
+  const when = user.lastActiveDay ? formatDaysAgo(user.lastActiveDay, today) : 'never'
   return (
     <span className={cn('inline-flex items-center gap-1.5 text-[12px]', inactive ? 'text-ink-3' : 'text-ink-2')}>
       <span
@@ -40,44 +42,49 @@ const LastActive = ({ user, today }: { user: AdminUser; today: string }) => {
           user.lastActiveDay === today ? 'bg-ink' : inactive ? 'border border-ink-3' : 'bg-ink-3',
         )}
       />
-      {inactive ? `Inactive · ${formatDaysAgo(user.lastActiveDay, today)}` : formatDaysAgo(user.lastActiveDay, today)}
+      {inactive ? `Inactive · ${when}` : when}
     </span>
   )
 }
 
-const GroupButton = ({ user, group, onClick }: { user: AdminUser; group: string | null; onClick: () => void }) => (
+const GroupButton = ({ user, onClick }: { user: AdminUser; onClick: () => void }) => (
   <button
     type="button"
     onClick={onClick}
-    aria-label={`Change study group for ${user.name}`}
+    aria-label={`Change role or study group for ${user.name}`}
     className={cn(
       'inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-semibold transition hover:border-ink',
-      group ? 'border-line bg-surface text-ink' : 'border-dashed border-ink-3 text-ink-2',
+      user.groupName ? 'border-line bg-surface text-ink' : 'border-dashed border-ink-3 text-ink-2',
     )}
   >
     <UsersRound size={13} />
-    {group ? group.replace('Study group', 'Group') : 'No group'}
+    {user.groupName?.replace('Study group', 'Group') ?? 'No group'}
   </button>
 )
 
 const selectClass =
   'h-10 rounded-xl border border-line bg-surface px-3 text-[13px] font-medium text-ink outline-none focus-visible:border-ink'
 
+const exportUsers = (users: Array<AdminUser>, today: string) => {
+  const header = ['Name', 'Email', 'WhatsApp', 'Role', 'School', 'Department', 'Class', 'Study group', 'XP', 'Streak', 'This week %', 'Last active', 'Joined']
+  const rows = users.map((u) => [
+    u.name, u.email, u.whatsapp, labels[roleOf(u)], u.school, u.department, u.className, u.groupName,
+    u.xp, u.streak, Math.round(u.weekPct * 100), u.lastActiveDay, u.joinedDay,
+  ])
+  downloadFile(`quad-users-${today}.csv`, toCsv([header, ...rows]), 'text/csv;charset=utf-8')
+}
+
 export const AdminUsersPage = () => {
   const today = useToday()
   const isDesktop = useIsDesktop()
-  const show = useToastStore((s) => s.show)
-  const f = useUserFilters(today)
-  const schools = useAcademicStore((s) => s.schools)
-  const schoolName = useSchoolName()
-  const groups = useClassStore((s) => s.groups)
-  const membership = useClassStore((s) => s.membership)
+  const { data: users } = useSuspenseQuery(adminQueries.users())
+  const { data: schools } = useSuspenseQuery(adminQueries.academic())
+  const f = useUserFilters(users, today)
   const [editing, setEditing] = useState<AdminUser | null>(null)
-  const groupOf = (u: AdminUser) => groups.find((g) => g.id === membership[u.id])?.name ?? null
 
-  const roleOptions = (['all', 'student', 'course_rep', 'admin'] as Array<RoleFilter>).map((value) => ({
+  const roleOptions = (['all', 'student', 'moderator', 'rep', 'admin'] as Array<RoleFilter>).map((value) => ({
     value,
-    label: `${value === 'all' ? 'All' : `${roleLabel[value]}s`} ${f.roleCount(value)}`,
+    label: `${value === 'all' ? 'All' : `${labels[value]}s`} ${f.roleCount(value)}`,
   }))
 
   return (
@@ -86,7 +93,7 @@ export const AdminUsersPage = () => {
       actions={
         <button
           type="button"
-          onClick={() => show({ title: 'CSV export arrives with the API', sub: `${f.visible.length} users match these filters` })}
+          onClick={() => exportUsers(f.visible, today)}
           className={buttonClass({ variant: 'outline' })}
         >
           <Download size={16} /> Export CSV
@@ -95,7 +102,7 @@ export const AdminUsersPage = () => {
     >
       <Card className="flex flex-col gap-3 p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <label className="flex h-10 flex-1 items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 text-ink-2 focus-within:border-ink">
+          <label className="flex h-10 shrink-0 items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 text-ink-2 focus-within:border-ink lg:flex-1">
             <Search size={16} aria-hidden />
             <span className="sr-only">Search users</span>
             <input
@@ -139,7 +146,7 @@ export const AdminUsersPage = () => {
             options={roleOptions}
             value={f.role}
             onChange={f.setRole}
-            className="min-w-[440px] lg:w-[520px]"
+            className="min-w-[560px] lg:w-[640px]"
             itemClassName="whitespace-nowrap"
           />
         </div>
@@ -178,7 +185,7 @@ export const AdminUsersPage = () => {
                 <tr key={u.id} className={cn('border-b border-line last:border-0 hover:bg-paper', isInactive(u, today) && 'opacity-70')}>
                   <td className="py-3 pl-5">
                     <span className="flex items-center gap-3">
-                      <Avatar src={u.avatar} initials={initials(u.name)} size={36} />
+                      <Avatar name={u.name} src={u.avatar} size={36} />
                       <span className="min-w-0">
                         <span className="block text-[14px] font-semibold">{u.name}</span>
                         <span className="block text-[12px] text-ink-2">{u.email}</span>
@@ -186,14 +193,14 @@ export const AdminUsersPage = () => {
                     </span>
                   </td>
                   <td className="py-3 text-[13px]">
-                    <span className="block">{u.department}</span>
-                    <span className="block text-[12px] text-ink-3">{schoolName(u.schoolId)}</span>
+                    <span className="block">{u.department ?? 'No class'}</span>
+                    <span className="block text-[12px] text-ink-3">{u.school}</span>
                   </td>
                   <td className="py-3">
-                    <RoleTag role={u.role} />
+                    <RoleTag role={roleOf(u)} />
                   </td>
                   <td className="py-3 pr-4">
-                    <GroupButton user={u} group={groupOf(u)} onClick={() => setEditing(u)} />
+                    <GroupButton user={u} onClick={() => setEditing(u)} />
                   </td>
                   <td className="py-3 pr-6">
                     <span className="flex items-center gap-2">
@@ -221,15 +228,15 @@ export const AdminUsersPage = () => {
           <ul className="divide-y divide-line">
             {f.visible.map((u) => (
               <li key={u.id} className={cn('flex items-center gap-3 py-3', isInactive(u, today) && 'opacity-70')}>
-                <Avatar src={u.avatar} initials={initials(u.name)} size={40} />
+                <Avatar name={u.name} src={u.avatar} size={40} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5">
                     <span className="truncate text-[14px] font-semibold">{u.name}</span>
-                    {u.role !== 'student' ? <RoleTag role={u.role} /> : null}
+                    {roleOf(u) === 'student' ? null : <RoleTag role={roleOf(u)} />}
                   </span>
-                  <span className="block truncate text-[12px] text-ink-2">{u.department}</span>
+                  <span className="block truncate text-[12px] text-ink-2">{u.department ?? 'No class'}</span>
                   <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                    <GroupButton user={u} group={groupOf(u)} onClick={() => setEditing(u)} />
+                    <GroupButton user={u} onClick={() => setEditing(u)} />
                     <LastActive user={u} today={today} />
                     <span className="text-[12px] text-ink-2">
                       {percent(u.weekPct)} this week · {formatNumber(u.xp)} XP
@@ -241,7 +248,7 @@ export const AdminUsersPage = () => {
           </ul>
         </Card>
       )}
-      <MemberGroupSheet user={editing} onClose={() => setEditing(null)} />
+      <MemberSheet user={editing} onClose={() => setEditing(null)} />
     </AdminScreen>
   )
 }

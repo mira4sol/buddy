@@ -1,19 +1,19 @@
-import { BreadcrumbBar } from '#/pages/school/BreadcrumbBar'
+import { BreadcrumbBar } from '#/components/layout/BreadcrumbBar'
 import { DesktopPage } from '#/components/layout/DesktopPage'
 import { Eyebrow } from '#/components/ui/Eyebrow'
-import type { Course } from '#/types/study'
+import { plural } from '#/lib/labels'
+import type { CourseSummary } from '#/hooks/study/useTerm'
 import { CourseSummaryCard } from './CourseSummaryCard'
 import { WeekList } from './WeekList'
-import { useCourse } from './useCourse'
 
-export const CourseDesktop = ({ course }: { course: Course }) => {
-  const { summary, currentWeek } = useCourse(course)
+export const CourseDesktop = ({ summary, currentWeek }: { summary: CourseSummary; currentWeek: number }) => {
+  const { course } = summary
   return (
     <DesktopPage>
       <BreadcrumbBar back="/courses" crumbs={[{ label: 'Courses', to: '/courses' }, { label: course.code }]} />
       <div className="mt-6">
         <Eyebrow>
-          {course.code} · {course.units} {course.units === 1 ? 'unit' : 'units'}
+          {course.code} · {plural(course.units, 'unit')}
         </Eyebrow>
         <h1 className="max-w-[760px] text-[32px] font-bold leading-10 tracking-[-0.7px]">{course.title}</h1>
       </div>

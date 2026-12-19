@@ -6,6 +6,12 @@
       "runtimeExecutable": "sh",
       "runtimeArgs": ["-c", "cd client && npx vite dev --port 3100 --strictPort"],
       "port": 3100
+    },
+    {
+      "name": "server",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "cd server && npm run dev"],
+      "port": 8080
     }
   ]
 }
