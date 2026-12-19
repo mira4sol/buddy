@@ -10,33 +10,141 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as FeedRouteImport } from './routes/feed'
+import { Route as LibraryRouteImport } from './routes/library'
+import { Route as MeIndexRouteImport } from './routes/me.index'
+import { Route as MeProgressRouteImport } from './routes/me.progress'
+import { Route as RanksIndexRouteImport } from './routes/ranks.index'
+import { Route as RanksStarsRouteImport } from './routes/ranks.stars'
+import { Route as SchoolIndexRouteImport } from './routes/school.index'
+import { Route as SchoolAiRouteImport } from './routes/school.ai'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FeedRoute = FeedRouteImport.update({
+  id: '/feed',
+  path: '/feed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryRoute = LibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeIndexRoute = MeIndexRouteImport.update({
+  id: '/me/',
+  path: '/me/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeProgressRoute = MeProgressRouteImport.update({
+  id: '/me/progress',
+  path: '/me/progress',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RanksIndexRoute = RanksIndexRouteImport.update({
+  id: '/ranks/',
+  path: '/ranks/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RanksStarsRoute = RanksStarsRouteImport.update({
+  id: '/ranks/stars',
+  path: '/ranks/stars',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SchoolIndexRoute = SchoolIndexRouteImport.update({
+  id: '/school/',
+  path: '/school/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SchoolAiRoute = SchoolAiRouteImport.update({
+  id: '/school/ai',
+  path: '/school/ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/feed': typeof FeedRoute
+  '/library': typeof LibraryRoute
+  '/me/progress': typeof MeProgressRoute
+  '/ranks/stars': typeof RanksStarsRoute
+  '/school/ai': typeof SchoolAiRoute
+  '/me/': typeof MeIndexRoute
+  '/ranks/': typeof RanksIndexRoute
+  '/school/': typeof SchoolIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/feed': typeof FeedRoute
+  '/library': typeof LibraryRoute
+  '/me/progress': typeof MeProgressRoute
+  '/ranks/stars': typeof RanksStarsRoute
+  '/school/ai': typeof SchoolAiRoute
+  '/me': typeof MeIndexRoute
+  '/ranks': typeof RanksIndexRoute
+  '/school': typeof SchoolIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/feed': typeof FeedRoute
+  '/library': typeof LibraryRoute
+  '/me/progress': typeof MeProgressRoute
+  '/ranks/stars': typeof RanksStarsRoute
+  '/school/ai': typeof SchoolAiRoute
+  '/me/': typeof MeIndexRoute
+  '/ranks/': typeof RanksIndexRoute
+  '/school/': typeof SchoolIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/feed'
+    | '/library'
+    | '/me/progress'
+    | '/ranks/stars'
+    | '/school/ai'
+    | '/me/'
+    | '/ranks/'
+    | '/school/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/feed'
+    | '/library'
+    | '/me/progress'
+    | '/ranks/stars'
+    | '/school/ai'
+    | '/me'
+    | '/ranks'
+    | '/school'
+  id:
+    | '__root__'
+    | '/'
+    | '/feed'
+    | '/library'
+    | '/me/progress'
+    | '/ranks/stars'
+    | '/school/ai'
+    | '/me/'
+    | '/ranks/'
+    | '/school/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  FeedRoute: typeof FeedRoute
+  LibraryRoute: typeof LibraryRoute
+  MeProgressRoute: typeof MeProgressRoute
+  RanksStarsRoute: typeof RanksStarsRoute
+  SchoolAiRoute: typeof SchoolAiRoute
+  MeIndexRoute: typeof MeIndexRoute
+  RanksIndexRoute: typeof RanksIndexRoute
+  SchoolIndexRoute: typeof SchoolIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +156,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/feed': {
+      id: '/feed'
+      path: '/feed'
+      fullPath: '/feed'
+      preLoaderRoute: typeof FeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library': {
+      id: '/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof LibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me/': {
+      id: '/me/'
+      path: '/me'
+      fullPath: '/me/'
+      preLoaderRoute: typeof MeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me/progress': {
+      id: '/me/progress'
+      path: '/me/progress'
+      fullPath: '/me/progress'
+      preLoaderRoute: typeof MeProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ranks/': {
+      id: '/ranks/'
+      path: '/ranks'
+      fullPath: '/ranks/'
+      preLoaderRoute: typeof RanksIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ranks/stars': {
+      id: '/ranks/stars'
+      path: '/ranks/stars'
+      fullPath: '/ranks/stars'
+      preLoaderRoute: typeof RanksStarsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/school/': {
+      id: '/school/'
+      path: '/school'
+      fullPath: '/school/'
+      preLoaderRoute: typeof SchoolIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/school/ai': {
+      id: '/school/ai'
+      path: '/school/ai'
+      fullPath: '/school/ai'
+      preLoaderRoute: typeof SchoolAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  FeedRoute: FeedRoute,
+  LibraryRoute: LibraryRoute,
+  MeProgressRoute: MeProgressRoute,
+  RanksStarsRoute: RanksStarsRoute,
+  SchoolAiRoute: SchoolAiRoute,
+  MeIndexRoute: MeIndexRoute,
+  RanksIndexRoute: RanksIndexRoute,
+  SchoolIndexRoute: SchoolIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

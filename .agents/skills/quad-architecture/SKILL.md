@@ -12,18 +12,20 @@ quad/
 ├── AGENTS.md                  # agent entry point (CLAUDE.md links here)
 ├── .agents/skills/            # skills (Antigravity, Cursor, Codex); .claude/skills links here
 ├── client/                    # React app (Vite, TanStack Router, Tailwind 4)
+│   ├── .agents/skills/        # frontend-only skills (react-engineering); .claude/skills links here
 │   └── src/
 │       ├── routes/            # TanStack file routes ONLY: thin, render a page; routeTree.gen.ts is generated
-│       ├── pages/             # one folder per screen: campus/, school/, reading-room/, ranks/, feed/, me/
-│       ├── components/        # shared UI (ui/ = Button, Card, Avatar, AvatarStack, ProgressBar, Badge, Pill, Table)
+│       ├── pages/             # one folder per screen (campus/, school/, department/, library/, ranks/, stars/, feed/, me/): <Screen>Page picks <Screen>Desktop or <Screen>Mobile; screen-only parts live beside them
+│       ├── components/        # shared UI: ui/ = base elements (Button, Card, Avatar, AvatarStack, ProgressBar, ProgressRing, Pill, Tag, Eyebrow, Stars …); layout/ = AppShell, Sidebar, BottomNav, ToastHost
 │       ├── contexts/          # AuthContext, SocketContext
 │       ├── services/          # API calls per module: lms.service.ts, ranks.service.ts …
 │       ├── hooks/             # TanStack Query hooks per module, useSocket, usePushToTalk
-│       ├── stores/            # client state that changes live: presence, table, notifications
+│       ├── store/             # Zustand stores (use<Thing>Store.ts): live and session state, toasts
 │       ├── lib/               # api client, socket client, formatters, date helpers
 │       ├── types/             # client-only types (API types come from shared/)
 │       ├── main.tsx  router.tsx  styles.css
 ├── server/
+│   ├── .agents/skills/        # backend-only skills (express-engineering, database-engineering); .claude/skills links here
 │   ├── src/
 │   │   ├── routes/            # one file per module: lms.route.ts …  (Express Router, no logic)
 │   │   ├── controllers/       # request/response only: parse with zod, call service, send apiResponse
@@ -67,8 +69,10 @@ routes/<path>.tsx → pages/<screen>/<Screen>Page.tsx → components/ + hooks/<m
 ```
 
 - Routes stay thin: `createFileRoute('/ranks')({ component: RanksPage })`, plus loaders/search-param validation.
-- Server data lives in TanStack Query (hooks/). Live socket data lives in stores/. Never copy server data into a store.
+- Server data lives in TanStack Query (hooks/). Live socket data lives in store/. Never copy server data into a store.
 - Components are presentational; data fetching happens in pages or hooks.
+- Desktop (Tailwind `lg`, 1024px+) uses the sidebar layout; below that the mobile layout with a bottom tab bar. `useIsDesktop()` picks one, so only one layout mounts.
+- Until the API exists, screens read sample data from `lib/sample-data.ts`; design images live in `public/img/`.
 
 ## Naming
 

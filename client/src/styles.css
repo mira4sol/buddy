@@ -1,17 +1,123 @@
+@import 'tailwindcss';
 
-@import "tailwindcss";
+@theme {
+  --font-sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui,
+    sans-serif;
 
-* {
-  box-sizing: border-box;
+  --color-paper: #f6f5f1;
+  --color-surface: #fff;
+  --color-surface-2: #ecebe6;
+  --color-line: #e3e1da;
+  --color-ink: #111315;
+  --color-ink-2: #5e6166;
+  --color-ink-3: #8a8d92;
+  --color-hl: #d9f24a;
+  --color-hl-soft: #f2f9d2;
+  --color-behind: #b8392a;
+  --color-behind-soft: #fbe8e4;
+  --color-night: #0e0f11;
+  --color-night-2: #18191c;
+  --color-star-off: #d6d5d0;
+  --color-star-off-dark: #34363a;
+  --color-segment: #e7e6e1;
+  --color-track-dark: #2a2c30;
+
+  --shadow-card: 0 6px 20px rgba(17, 19, 21, 0.05);
+  --shadow-hero: 0 8px 24px rgba(17, 19, 21, 0.06);
+  --shadow-toast: 0 10px 30px rgba(0, 0, 0, 0.25);
+  --shadow-mic: 0 8px 24px rgba(217, 242, 74, 0.35);
+  --shadow-dark-card: 0 10px 24px rgba(17, 19, 21, 0.15);
+
+  --animate-screen-in: fade-in 0.22s ease-out;
+  --animate-toast-in: toast-in 0.25s ease-out;
+  --animate-pulse-ring: pulse-ring 1.2s ease-out infinite;
+
+  @keyframes fade-in {
+    0% {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes toast-in {
+    0% {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pulse-ring {
+    0% {
+      opacity: 0.5;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.6);
+    }
+  }
+  @keyframes bar {
+    0%,
+    to {
+      transform: scaleY(0.35);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
 }
 
-html,
-body,
-#app {
-  min-height: 100%;
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
-body {
-  margin: 0;
+@utility wave-bar {
+  transform-origin: 50%;
+  animation: bar 0.9s ease-in-out infinite;
 }
 
+@layer base {
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
