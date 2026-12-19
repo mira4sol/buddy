@@ -5,7 +5,9 @@ export const BrandMark = () => (
       <span className="size-2.5 rounded-full bg-hl" />
     </span>
     <span>
-      <span className="block text-[15px] font-semibold leading-[18px]">Study game app</span>
+      <span className="block text-[15px] font-semibold leading-[18px]">
+        Study app
+      </span>
       <span className="block text-[11px] leading-[14px] text-ink-2">
         Working title · no name yet
       </span>
