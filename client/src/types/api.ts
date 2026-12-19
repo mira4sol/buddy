@@ -84,7 +84,7 @@ export type Me = {
   isAdmin: boolean
   needsSetup: boolean
   class: (ClassDetail & { role: ClassRole; group: GroupRef | null }) | null
-  /** XP this very request earned for opening Quad today; 0 after the first time. */
+  /** XP this very request earned for opening Buddy today; 0 after the first time. */
   dailyXp: number
   unread: number
   feedNew: number

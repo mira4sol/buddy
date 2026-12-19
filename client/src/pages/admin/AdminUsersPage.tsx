@@ -71,7 +71,7 @@ const exportUsers = (users: Array<AdminUser>, today: string) => {
     u.name, u.email, u.whatsapp, labels[roleOf(u)], u.school, u.department, u.className, u.groupName,
     u.xp, u.streak, Math.round(u.weekPct * 100), u.lastActiveDay, u.joinedDay,
   ])
-  downloadFile(`quad-users-${today}.csv`, toCsv([header, ...rows]), 'text/csv;charset=utf-8')
+  downloadFile(`buddy-users-${today}.csv`, toCsv([header, ...rows]), 'text/csv;charset=utf-8')
 }
 
 export const AdminUsersPage = () => {

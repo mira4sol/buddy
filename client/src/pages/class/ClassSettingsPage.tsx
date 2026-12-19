@@ -20,7 +20,7 @@ import type { AcademicCalendar, ClassTerm, TermInput, XpSettings } from '#/types
 const xpFields = [
   { key: 'weekXp', label: 'Finishing a week', hint: 'All of a course’s lectures for the week' },
   { key: 'assessmentXp', label: 'Doing an assessment', hint: 'Usually worth more than a week' },
-  { key: 'dailyLoginXp', label: 'Opening Quad', hint: 'Once a day' },
+  { key: 'dailyLoginXp', label: 'Opening Buddy', hint: 'Once a day' },
 ] as const satisfies ReadonlyArray<{ key: keyof XpSettings; label: string; hint: string }>
 
 const XpCard = ({ classId, settings }: { classId: string; settings: XpSettings }) => {

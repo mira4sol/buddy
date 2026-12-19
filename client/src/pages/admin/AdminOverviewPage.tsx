@@ -67,7 +67,7 @@ export const AdminOverviewPage = () => {
       </div>
 
       <div className="grid gap-4 lg:gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <Panel title="Daily active students" sub="Students who opened Quad, last 14 days">
+        <Panel title="Daily active students" sub="Students who opened Buddy, last 14 days">
           <ColumnChart
             data={stats.daily.map((d) => ({ label: formatShortDay(d.day), value: d.students, detail: formatShortDay(d.day) }))}
             unit="students"

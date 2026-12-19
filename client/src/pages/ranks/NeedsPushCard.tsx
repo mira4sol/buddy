@@ -18,7 +18,7 @@ export const NeedsPushCard = () => {
   const { data: quiet } = useSuspenseQuery(ranksQueries.quiet())
   const send = useAction(
     (person: QuietClassmate) => nudge(person.userId),
-    (_result, person) => ({ title: `Nudge sent to ${person.name}`, sub: 'They’ll see it the next time they open Quad' }),
+    (_result, person) => ({ title: `Nudge sent to ${person.name}`, sub: 'They’ll see it the next time they open Buddy' }),
   )
   return (
     <Card className="p-5">

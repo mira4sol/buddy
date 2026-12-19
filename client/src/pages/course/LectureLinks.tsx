@@ -27,7 +27,7 @@ type LectureLinksProps = { lecture: Lecture; title: string; className?: string }
 /**
  * Up to three links under a lecture, each shown only when it is set: the lesson
  * and its PDF page on the LMS, both in a new tab, and the PDF file itself in
- * Quad's pop-up viewer.
+ * Buddy's pop-up viewer.
  */
 export const LectureLinks = ({ lecture, title, className }: LectureLinksProps) => {
   const openPdf = usePdfViewerStore((s) => s.open)

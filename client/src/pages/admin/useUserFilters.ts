@@ -10,7 +10,7 @@ export type RoleFilter = 'all' | UserRole
 export type ActivityFilter = 'all' | 'active' | 'inactive'
 export type UserSort = 'recent' | 'name' | 'joined' | 'xp'
 
-/** A user is inactive after 7 days without opening Quad. */
+/** A user is inactive after 7 days without opening Buddy. */
 export const isInactive = (u: AdminUser, today: string) => !u.lastActiveDay || daysBetween(u.lastActiveDay, today) >= 7
 
 const sorters: Record<UserSort, (a: AdminUser, b: AdminUser) => number> = {

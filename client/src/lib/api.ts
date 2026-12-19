@@ -22,7 +22,7 @@ const request = async <T>(method: string, path: string, body?: unknown): Promise
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   }).catch(() => {
-    throw new ApiError('Can’t reach Quad. Check your connection.', 0, 'OFFLINE')
+    throw new ApiError('Can’t reach Buddy. Check your connection.', 0, 'OFFLINE')
   })
   const json = (await response.json().catch(() => null)) as Envelope<T> | null
   if (!response.ok || !json?.success) {

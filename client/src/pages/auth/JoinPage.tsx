@@ -34,7 +34,7 @@ export const JoinPage = ({ token, invite }: { token: string; invite: InvitePrevi
 
   if (invite.kind === 'admin') {
     return (
-      <AuthLayout eyebrow="Admin invite" headline="Manage Quad across universities.">
+      <AuthLayout eyebrow="Admin invite" headline="Manage Buddy across universities.">
         <span className="flex size-14 items-center justify-center rounded-2xl bg-ink text-hl">
           <ShieldCheck size={26} />
         </span>
@@ -57,7 +57,7 @@ export const JoinPage = ({ token, invite }: { token: string; invite: InvitePrevi
     { label: 'School', value: invite.school },
   ]
   return (
-    <AuthLayout eyebrow="You’re invited" headline="Join your classmates on Quad">
+    <AuthLayout eyebrow="You’re invited" headline="Join your classmates on Buddy">
       <h2 className="text-[28px] font-bold leading-9 tracking-[-0.6px]">{invite.department}</h2>
       <p className="mt-1.5 text-[15px] text-ink-2">{invite.label}</p>
       <dl className="mt-6 divide-y divide-line rounded-2xl border border-line bg-surface px-4">

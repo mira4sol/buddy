@@ -129,7 +129,7 @@ export const CreateInviteCard = ({ today, target }: CreateInviteCardProps) => {
           <p className="text-[12px] text-white/60">
             {isAdminKind
               ? 'Single-use link locked to one Google email. Grants Admin console access without attaching to a university.'
-              : 'Quad is invite-only. Anyone eligible with the link can join until it expires or you revoke it.'}
+              : 'Buddy is invite-only. Anyone eligible with the link can join until it expires or you revoke it.'}
           </p>
         </div>
       </div>

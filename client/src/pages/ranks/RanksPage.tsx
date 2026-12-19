@@ -33,7 +33,7 @@ const periods = [
 ] as const satisfies ReadonlyArray<{ value: BoardPeriod; label: string }>
 
 const about: Record<BoardTab, string> = {
-  xp: 'XP comes from finishing weeks, assessments and opening Quad each day.',
+  xp: 'XP comes from finishing weeks, assessments and opening Buddy each day.',
   week: 'The week someone has read up to in every course. Week 2 everywhere plus week 4 of one course is still week 2.',
   stars: 'Reader stars build up over the semester from progress, study days and streaks.',
 }

@@ -11,7 +11,7 @@ const errors: Partial<Record<string, string>> = {
   EMAIL_UNVERIFIED:
     'Your Google email must be verified before you can sign in.',
   INVITE_REQUIRED:
-    'You don’t have a Quad account yet. Open your class’s sign-up link first, then continue with Google.',
+    'You don’t have a Buddy account yet. Open your class’s sign-up link first, then continue with Google.',
   INVITE_INVALID:
     'That invite link has expired or was turned off. Ask your class rep for a new one.',
   INVITE_EMAIL_MISMATCH:
@@ -19,7 +19,7 @@ const errors: Partial<Record<string, string>> = {
   SIGN_IN_EXPIRED:
     'That took too long, so we stopped it to be safe. Please try again.',
   ACCOUNT_MISMATCH:
-    'This email is linked to a different Google account. Ask a Quad admin for help.',
+    'This email is linked to a different Google account. Ask a Buddy admin for help.',
   CANCELLED: 'Sign-in was cancelled. You can try again whenever you’re ready.',
 }
 const otherError = 'Google sign-in didn’t work this time. Please try again.'
@@ -54,7 +54,7 @@ export const LoginPage = ({ error }: { error?: string }) => (
       </span>
       <p className="text-[13px] leading-5 text-ink-2">
         <b className="block font-semibold text-ink">New here?</b>
-        Quad is invite-only. Ask your class rep for your class’s sign-up link
+        Buddy is invite-only. Ask your class rep for your class’s sign-up link
         and open it to join.
       </p>
     </div>
