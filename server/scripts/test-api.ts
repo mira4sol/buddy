@@ -354,6 +354,21 @@ const tests = async ({ sql, issue, makeAdmin, adminInviteToken }: Kit) => {
   const stats = (await ada.get('/me/stats')).data
   check('level, coins, streak, badges and team', stats.level === 4 && stats.coins === 95 && stats.streak.current === 1 && stats.badges.some((b: Json) => b.id === 'rocket' && b.earned) && stats.team.name === 'Study group 2' && stats.weekRank === 1, stats)
   check('stars have five factors', stats.stars.factors.length === 5)
+  // Tie-break check: Moderator ("Mod Leader") and Bola ("Bola Student") — if Mod reached the same XP earlier, Mod stays ahead of Bola despite 'M' > 'B'.
+  const todayLagos = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' })
+  const earlier = new Date(Date.now() - 60_000)
+  await sql`update xp_events set created_at = ${earlier} where user_id = ${me.data.id}`
+  const modTieXp = (await mod.get('/leaderboard?sort=xp&period=week')).data
+  const bolaRow = modTieXp.find((r: Json) => r.userId === bolaMe.id)
+  const modRow = modTieXp.find((r: Json) => r.userId === me.data.id)
+  if (bolaRow && modRow && bolaRow.xp > modRow.xp) {
+    await sql`insert into xp_events (user_id, kind, xp, day, created_at) values (${me.data.id}, 'assessment', ${bolaRow.xp - modRow.xp}, ${todayLagos}::date, ${earlier})`
+    const tiedBoard = (await mod.get('/leaderboard?sort=xp&period=week')).data
+    const modPos = tiedBoard.findIndex((r: Json) => r.userId === me.data.id)
+    const bolaPos = tiedBoard.findIndex((r: Json) => r.userId === bolaMe.id)
+    check('first person to reach a tied XP stays ranked above later arrivals', modPos !== -1 && bolaPos !== -1 && modPos < bolaPos, tiedBoard)
+    await sql`delete from xp_events where user_id = ${me.data.id} and kind = 'assessment'`
+  }
   const yesterday = new Date(Date.now() - 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' })
   await sql`insert into xp_events (user_id, kind, xp, day) values (${me.data.id}, 'daily_login', 5, ${yesterday}::date) on conflict do nothing`
   const modStats = (await mod.get('/me/stats')).data

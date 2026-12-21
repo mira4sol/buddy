@@ -57,6 +57,10 @@ const classTable = async (classId: string) => {
       xpAll: number
       xpWeek: number
       xpLastWeek: number
+      xpAllAt: string | null
+      xpWeekAt: string | null
+      xpLastWeekAt: string | null
+      xpBeforeWeekAt: string | null
       loginDays: Array<string>
       days: Array<string>
       itemsWeek: number
@@ -67,6 +71,10 @@ const classTable = async (classId: string) => {
              coalesce(x.total, 0)::int as "xpAll",
              coalesce(x.week, 0)::int as "xpWeek",
              coalesce(x.last_week, 0)::int as "xpLastWeek",
+             x.total_at as "xpAllAt",
+             x.week_at as "xpWeekAt",
+             x.last_week_at as "xpLastWeekAt",
+             x.before_week_at as "xpBeforeWeekAt",
              coalesce(x.login_days, '{}') as "loginDays",
              coalesce(k.days, '{}') as days,
              coalesce(k.this_week, 0)::int as "itemsWeek"
@@ -77,6 +85,10 @@ const classTable = async (classId: string) => {
         select sum(e.xp) as total,
                sum(e.xp) filter (where e.day >= ${monday}::date) as week,
                sum(e.xp) filter (where e.day >= ${addDays(monday, -7)}::date and e.day < ${monday}::date) as last_week,
+               to_char((max(e.created_at) filter (where e.xp > 0)) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as total_at,
+               to_char((max(e.created_at) filter (where e.day >= ${monday}::date and e.xp > 0)) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as week_at,
+               to_char((max(e.created_at) filter (where e.day >= ${addDays(monday, -7)}::date and e.day < ${monday}::date and e.xp > 0)) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as last_week_at,
+               to_char((max(e.created_at) filter (where e.day < ${monday}::date and e.xp > 0)) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as before_week_at,
                array_agg(distinct e.day::text) filter (where e.kind = 'daily_login') as login_days
         from xp_events e where e.user_id = u.id
       ) x on true
@@ -102,21 +114,40 @@ export type Period = 'week' | 'all'
 export type BoardSort = 'xp' | 'week'
 
 const xpIn = (row: Row, period: Period) => (period === 'week' ? row.xpWeek : row.xpAll)
+const xpAt = (row: Row, period: Period) => (period === 'week' ? row.xpWeekAt : row.xpAllAt)
 /** XP the board would have shown a week ago, for the change arrows. */
 const xpBefore = (row: Row, period: Period) => (period === 'week' ? row.xpLastWeek : row.xpAll - row.xpWeek)
+const xpBeforeAt = (row: Row, period: Period) => (period === 'week' ? row.xpLastWeekAt : row.xpBeforeWeekAt)
 
-const ranksBy = (rows: Array<Row>, value: (row: Row) => number) =>
-  new Map([...rows].sort((a, b) => value(b) - value(a) || a.name.localeCompare(b.name)).map((r, i) => [r.userId, i + 1]))
+/** Earlier timestamp wins a tie; null sorts after any timestamp. */
+const compareEarlier = (a: string | null, b: string | null) => {
+  if (a === b) return 0
+  if (a === null) return 1
+  if (b === null) return -1
+  return a.localeCompare(b)
+}
+
+const ranksBy = (rows: Array<Row>, value: (row: Row) => number, reachedAt: (row: Row) => string | null) =>
+  new Map(
+    [...rows]
+      .sort((a, b) => value(b) - value(a) || compareEarlier(reachedAt(a), reachedAt(b)) || a.name.localeCompare(b.name))
+      .map((r, i) => [r.userId, i + 1])
+  )
 
 /** The whole class in order, by XP or by the week each person has read up to. */
 export const getLeaderboard = async (classId: string, sort: BoardSort, period: Period) => {
   const rows = await classTable(classId)
-  const before = ranksBy(rows, (r) => xpBefore(r, period))
+  const before = ranksBy(
+    rows,
+    (r) => xpBefore(r, period),
+    (r) => xpBeforeAt(r, period)
+  )
   const hadBoard = rows.some((r) => xpBefore(r, period) > 0)
   const ordered = [...rows].sort(
     (a, b) =>
       (sort === 'week' ? b.readWeek - a.readWeek || b.weeksDone - a.weeksDone : 0) ||
       xpIn(b, period) - xpIn(a, period) ||
+      compareEarlier(xpAt(a, period), xpAt(b, period)) ||
       b.readWeek - a.readWeek ||
       a.name.localeCompare(b.name)
   )
@@ -139,16 +170,22 @@ export const getLeaderboard = async (classId: string, sort: BoardSort, period: P
 /** Study groups by their members' XP this week, with who has read today. */
 export const getGroupBoard = async (classId: string) => {
   const today = dayKey()
-  const groups = new Map<string, { id: string; name: string; xp: number; members: Array<{ name: string; avatar: string | null }>; readToday: number }>()
+  const groups = new Map<
+    string,
+    { id: string; name: string; xp: number; reachedAt: string | null; members: Array<{ name: string; avatar: string | null }>; readToday: number }
+  >()
   for (const r of await classTable(classId)) {
     if (!r.groupId || !r.groupName) continue
-    const group = groups.get(r.groupId) ?? { id: r.groupId, name: r.groupName, xp: 0, members: [], readToday: 0 }
+    const group = groups.get(r.groupId) ?? { id: r.groupId, name: r.groupName, xp: 0, reachedAt: null, members: [], readToday: 0 }
     group.xp += r.xpWeek
+    if (r.xpWeekAt && (!group.reachedAt || r.xpWeekAt > group.reachedAt)) group.reachedAt = r.xpWeekAt
     group.members.push({ name: r.name, avatar: r.avatar })
     if (r.lastTickDay === today) group.readToday += 1
     groups.set(r.groupId, group)
   }
-  return [...groups.values()].sort((a, b) => b.xp - a.xp || a.name.localeCompare(b.name, 'en', { numeric: true }))
+  return [...groups.values()]
+    .sort((a, b) => b.xp - a.xp || compareEarlier(a.reachedAt, b.reachedAt) || a.name.localeCompare(b.name, 'en', { numeric: true }))
+    .map(({ reachedAt: _reachedAt, ...group }) => group)
 }
 
 /** Days without a tick before a classmate is listed under "Needs a push". */
