@@ -1,6 +1,6 @@
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Check, Pencil, Plus, Trash2, UserX, UsersRound } from 'lucide-react'
+import { ArrowLeftRight, Check, Pencil, Plus, Trash2, UserX, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '#/lib/cn'
 import { plural, roleLabel } from '#/lib/labels'
@@ -16,6 +16,7 @@ import { IconButton } from '#/components/ui/IconButton'
 import { StatCard } from '#/components/ui/StatCard'
 import { controlClass } from '#/components/ui/formStyles'
 import { ClassScreen, useActiveClass } from './ClassScreen'
+import { MoveGroupSheet } from './MoveGroupSheet'
 import type { Member, StudyGroup } from '#/types/api'
 
 const SHOWN = 5
@@ -36,9 +37,15 @@ const WhatsAppLink = ({ name, whatsapp }: { name: string; whatsapp: string | nul
     </a>
   ) : null
 
-type GroupCardProps = { classId: string; group: StudyGroup; members: Array<Member> }
+type GroupCardProps = {
+  classId: string
+  group: StudyGroup
+  members: Array<Member>
+  canMove: boolean
+  onMove: (member: Member) => void
+}
 
-const GroupCard = ({ classId, group, members }: GroupCardProps) => {
+const GroupCard = ({ classId, group, members, canMove, onMove }: GroupCardProps) => {
   const rename = useAction(
     (name: string) => renameGroup(classId, group.id, name),
     (saved) => ({ title: 'Group renamed', sub: saved.name }),
@@ -120,7 +127,20 @@ const GroupCard = ({ classId, group, members }: GroupCardProps) => {
                     {m.name}
                   </Link>
                 </span>
-                {m.role === 'student' ? null : <span className="shrink-0 text-[11px] font-semibold text-ink-2">{roleLabel[m.role]}</span>}
+                <span className="flex shrink-0 items-center gap-1.5">
+                  {m.role === 'student' ? null : <span className="text-[11px] font-semibold text-ink-2">{roleLabel[m.role]}</span>}
+                  {canMove ? (
+                    <button
+                      type="button"
+                      onClick={() => onMove(m)}
+                      aria-label={`Move ${m.name} to another study group`}
+                      title={`Move ${m.name} to another study group`}
+                      className="inline-flex size-7 items-center justify-center rounded-lg text-ink-2 transition hover:bg-paper hover:text-ink"
+                    >
+                      <ArrowLeftRight size={14} />
+                    </button>
+                  ) : null}
+                </span>
               </li>
             ))}
           </ul>
@@ -140,11 +160,13 @@ export const ClassGroupsPage = () => {
   const [{ data: groups }, { data: members }] = useSuspenseQueries({
     queries: [classQueries.groups(classId), classQueries.members(classId)],
   })
+  const [moving, setMoving] = useState<Member | null>(null)
   const add = useAction(
     () => createGroup(classId),
     (group) => ({ title: `${group.name} created`, sub: 'New students can pick it when they sign up.' }),
   )
   const ungrouped = members.filter((m) => m.groupId === null)
+  const canMove = groups.length > 1
 
   return (
     <ClassScreen
@@ -162,18 +184,18 @@ export const ClassGroupsPage = () => {
       </div>
 
       <p className="text-[13px] text-ink-2">
-        Each study group is a team: its members share a rank on the class board. Students pick their group when they sign up.{' '}
+        Each study group is a team: its members share a rank on the class board. Students pick their group when they finish setup; use
+        the move button beside a member to reassign them if they joined the wrong one.
         {isAdmin ? (
           <>
-            To move or remove someone, use{' '}
+            {' '}
+            To remove someone from a group, use{' '}
             <Link to="/admin/users" className="font-semibold text-ink underline underline-offset-2">
               Admin → Users
             </Link>
             .
           </>
-        ) : (
-          'To move or remove someone, ask an admin.'
-        )}
+        ) : null}
       </p>
 
       {groups.length === 0 ? (
@@ -183,7 +205,14 @@ export const ClassGroupsPage = () => {
       ) : (
         <ul className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3 lg:gap-4">
           {groups.map((g) => (
-            <GroupCard key={g.id} classId={classId} group={g} members={members.filter((m) => m.groupId === g.id)} />
+            <GroupCard
+              key={g.id}
+              classId={classId}
+              group={g}
+              members={members.filter((m) => m.groupId === g.id)}
+              canMove={canMove}
+              onMove={setMoving}
+            />
           ))}
         </ul>
       )}
@@ -209,6 +238,7 @@ export const ClassGroupsPage = () => {
           </ul>
         </Card>
       ) : null}
+      <MoveGroupSheet classId={classId} member={moving} groups={groups} onClose={() => setMoving(null)} />
     </ClassScreen>
   )
 }

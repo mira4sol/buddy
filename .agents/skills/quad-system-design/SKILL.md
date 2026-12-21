@@ -24,7 +24,7 @@ The browser only ever talks to the client's own origin. `/api/*` is proxied to t
 
 ## Setup
 
-`GET /me` says `needsSetup`; the client then sends the student to `/setup`. `POST /me/setup` takes a WhatsApp number and a study group of their own class. It works once: later, the number changes with `PATCH /me` and the group only through an admin.
+`GET /me` says `needsSetup`; the client then sends the student to `/setup`. `POST /me/setup` takes a WhatsApp number and a study group of their own class. It works once: later, the number changes with `PATCH /me` and the group can be changed by a moderator, class rep or admin (only an admin can assign an ungrouped student or clear their group).
 
 WhatsApp numbers are stored as E.164. `080…` and `234…` become `+234…`; Nigerian numbers must match `+234[789][01]` plus 8 digits. The rule is in `utils/dto/people.dto.ts` and mirrored in the client's `lib/whatsapp.ts`.
 
@@ -33,10 +33,10 @@ WhatsApp numbers are stored as E.164. `080…` and `234…` become `+234…`; Ni
 | Action | Who |
 | --- | --- |
 | Read courses, boards, feed | members of that class |
-| `/classes/:classId/*`: courses, weeks, XP, groups, invite links | its moderators and rep, admins |
+| `/classes/:classId/*`: courses, weeks, XP, groups (including moving grouped students between groups), invite links | its moderators and rep, admins |
 | Terms: add, edit, activate | its rep, admins |
 | Make or remove a moderator | its rep, admins |
-| Make or remove a rep; change someone's study group | admins |
+| Make or remove a rep; assign ungrouped students or remove someone's study group | admins |
 | `/admin/*` | admins |
 
 The class always comes from the route or the session, never the body. The client hides what a person can't do, but the API decides.

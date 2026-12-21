@@ -59,8 +59,8 @@ const memberParams = idParams('classId', 'userId')
 export const setRole = handle({ params: memberParams, body: roleSchema }, ({ params, body }, req) =>
   members.setRole(authOf(req).isAdmin, params.classId, params.userId, body.role)
 )
-export const setGroup = handle({ params: memberParams, body: memberGroupSchema }, ({ params, body }) =>
-  members.setGroup(params.classId, params.userId, body.groupId)
+export const setGroup = handle({ params: memberParams, body: memberGroupSchema }, ({ params, body }, req) =>
+  members.setGroup(authOf(req).isAdmin, params.classId, params.userId, body.groupId)
 )
 
 export const listInvites = handle({ params: inClass }, ({ params }) => invites.listInvites(params.classId))

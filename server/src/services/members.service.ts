@@ -3,7 +3,7 @@ import { db } from '@/db'
 import { classMembers, studyGroups, users } from '@/db/schema'
 import type { ClassRole } from '@/db/schema'
 import { dayKey } from '@/utils/day'
-import { ForbiddenError, NotFoundError } from '@/utils/errors'
+import { ConflictError, ForbiddenError, NotFoundError } from '@/utils/errors'
 import { requireGroup } from './groups.service'
 
 /** Everyone in a class, for its rep, moderators and admins. */
@@ -43,14 +43,24 @@ export const setRole = async (byAdmin: boolean, classId: string, userId: string,
   return { userId, role }
 }
 
-/** Moves a student to another study group of their class, or out of any (null). */
-export const setGroup = async (classId: string, userId: string, groupId: string | null) => {
-  if (groupId) await requireGroup(classId, groupId)
+/**
+ * Admins can move any student or remove them from a group (null).
+ * Class reps and moderators can only move a student who already has a group to another group.
+ */
+export const setGroup = async (byAdmin: boolean, classId: string, userId: string, groupId: string | null) => {
   const [member] = await db
-    .update(classMembers)
-    .set({ studyGroupId: groupId })
+    .select({ studyGroupId: classMembers.studyGroupId })
+    .from(classMembers)
     .where(inClass(classId, userId))
-    .returning({ userId: classMembers.userId })
   if (!member) throw new NotFoundError('Student')
+  if (!byAdmin) {
+    if (groupId === null) throw new ForbiddenError('Only an app admin can remove someone from their study group')
+    if (member.studyGroupId === null) {
+      throw new ConflictError('This student has not finished setup yet', 'SETUP_PENDING')
+    }
+  }
+  if (groupId) await requireGroup(classId, groupId)
+  if (member.studyGroupId === groupId) return { userId, groupId }
+  await db.update(classMembers).set({ studyGroupId: groupId }).where(inClass(classId, userId))
   return { userId, groupId }
 }

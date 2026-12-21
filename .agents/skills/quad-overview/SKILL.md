@@ -27,9 +27,9 @@ App admin is a flag on the user. The others are a user's role in their class.
 | Role | Can do |
 | --- | --- |
 | student | Everything on the student screens for their own account |
-| moderator | Plus the Class console: courses, weeks, lectures, links, XP, study groups, invite links |
+| moderator | Plus the Class console: courses, weeks, lectures, links, XP, study groups (including moving grouped students between groups), invite links |
 | rep (class rep) | Plus: add and remove moderators; add, edit and activate the class's semesters |
-| app admin | Plus, in any class: set the rep, move students between study groups. The Admin console: schools, departments, classes, users, all invite links |
+| app admin | Plus, in any class: set the rep, assign ungrouped students or remove someone from a study group. The Admin console: schools, departments, classes, users, all invite links |
 
 Only an app admin sets a class rep.
 

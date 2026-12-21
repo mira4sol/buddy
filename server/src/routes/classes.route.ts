@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import * as classes from '@/controllers/classes.controller'
-import { requireAdmin, requireClassRole } from '@/middlewares/auth'
+import { requireClassRole } from '@/middlewares/auth'
 
 const rep = requireClassRole('rep')
 
@@ -25,7 +25,7 @@ export const classRoutes = Router({ mergeParams: true })
   .delete('/groups/:groupId', classes.deleteGroup)
   .get('/members', classes.listMembers)
   .put('/members/:userId/role', rep, classes.setRole)
-  .put('/members/:userId/group', requireAdmin, classes.setGroup)
+  .put('/members/:userId/group', classes.setGroup)
   .get('/invites', classes.listInvites)
   .post('/invites', classes.createInvite)
   .post('/invites/:inviteId/revoke', classes.revokeInvite)

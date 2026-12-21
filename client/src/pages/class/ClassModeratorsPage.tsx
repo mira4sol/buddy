@@ -97,7 +97,7 @@ const RoleCard = ({ role, title, note, empty, members, canChange, pending, onCha
 const rules = [
   'Only an app admin sets the class rep.',
   'The class rep and admins add or remove moderators.',
-  'Moving students between study groups stays with admins.',
+  'Moderators, the class rep and admins can move students between study groups.',
 ]
 
 export const ClassModeratorsPage = () => {
