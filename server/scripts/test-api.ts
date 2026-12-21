@@ -381,6 +381,29 @@ const tests = async ({ sql, issue, makeAdmin, adminInviteToken }: Kit) => {
       boardAfterLogin.find((r: Json) => r.userId === me.data.id)?.streak === 2,
     { modStats, boardAfterLogin }
   )
+  const modViewsAda = (await mod.get(`/users/${adaMe.id}/profile`)).data
+  check(
+    'moderator sees student profile with full courses progress and contact info',
+    modViewsAda.name === 'Ada Student' &&
+      modViewsAda.email === 'ada@miva.edu.ng' &&
+      modViewsAda.whatsapp === '+2348031234568' &&
+      modViewsAda.readWeek === 2 &&
+      modViewsAda.courses.length === 8 &&
+      modViewsAda.stats.xp === 955,
+    modViewsAda
+  )
+  const bolaViewsAda = (await bola.get(`/users/${adaMe.id}/profile`)).data
+  check(
+    'signed-in student with profile link sees courses progress but not private contact details',
+    bolaViewsAda.name === 'Ada Student' &&
+      bolaViewsAda.email === null &&
+      bolaViewsAda.whatsapp === null &&
+      bolaViewsAda.courses.length === 8 &&
+      bolaViewsAda.readWeek === 2,
+    bolaViewsAda
+  )
+  expect('unknown profile id is a 404', await mod.get('/users/00000000-0000-4000-8000-000000000000/profile'), 404)
+  expect('bad profile id is a 400', await mod.get('/users/not-a-uuid/profile'), 400)
 
   section('Nudges and notifications')
   await sql`update item_ticks set completed_at = now() - interval '9 days' where user_id = ${bolaMe.id}`

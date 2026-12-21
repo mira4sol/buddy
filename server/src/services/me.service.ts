@@ -5,7 +5,9 @@ import type { Auth } from './session.service'
 import { badgesFor, coinsFor, levelFor, starsFor } from '@/utils/constants/game'
 import { dayKey } from '@/utils/day'
 import { BadRequestError, ConflictError, NotFoundError } from '@/utils/errors'
+import { listCourses } from './courses.service'
 import { listGroups, requireGroup } from './groups.service'
+import { getProgress } from './progress.service'
 import { getGroupBoard, getLeaderboard, statsOf, studyStats } from './standings.service'
 import { getClass } from './terms.service'
 
@@ -166,4 +168,94 @@ export const nudge = async (actorId: string, classId: string, userId: string) =>
     .onConflictDoNothing()
     .returning({ id: notifications.id })
   if (!sent) throw new ConflictError('You already nudged them today', 'NUDGE_LIMIT')
+}
+
+/** Individual profile with stats, badges, and full course-by-course progress for any signed-in viewer. */
+export const getUserProfile = async (viewer: Auth, targetUserId: string) => {
+  const [target] = await db
+    .select({
+      id: users.id,
+      name: users.fullName,
+      email: users.email,
+      avatar: users.avatarUrl,
+      whatsapp: users.whatsapp,
+      createdAt: users.createdAt,
+      classId: classMembers.classId,
+      role: classMembers.role,
+      group: { id: studyGroups.id, name: studyGroups.name },
+    })
+    .from(users)
+    .leftJoin(classMembers, eq(classMembers.userId, users.id))
+    .leftJoin(studyGroups, eq(studyGroups.id, classMembers.studyGroupId))
+    .where(eq(users.id, targetUserId))
+  if (!target) throw new NotFoundError('User')
+
+  const canSeeContact =
+    viewer.isAdmin ||
+    viewer.userId === target.id ||
+    (viewer.member !== null && target.classId !== null && viewer.member.classId === target.classId && viewer.member.role !== 'student')
+
+  const base = {
+    id: target.id,
+    name: target.name,
+    avatar: target.avatar,
+    email: canSeeContact ? target.email : null,
+    whatsapp: canSeeContact ? target.whatsapp : null,
+    joinedDay: dayKey(target.createdAt),
+  }
+
+  if (!target.classId || !target.role) {
+    return { ...base, class: null, stats: null, readWeek: 0, courses: [] }
+  }
+
+  const [klass, stats, classCourses, progress] = await Promise.all([
+    getClass(target.classId),
+    getMyStats(target.id, target.classId, target.group?.id ?? null),
+    listCourses(target.classId),
+    getProgress(target.id, target.classId),
+  ])
+
+  const currentWeek = klass?.term?.currentWeek ?? 0
+  const ticks = progress.ticks
+  const courses = classCourses.map((course) => {
+    const weeks = course.weeks.map((w) => {
+      const ready = w.title !== null
+      const lecturesTotal = w.lectures.length
+      const lecturesDone = w.lectures.filter((l) => l.id in ticks).length
+      const done = ready && lecturesTotal > 0 && lecturesDone === lecturesTotal
+      const behind = ready && !done && currentWeek > 0 && w.week < currentWeek
+      return { week: w.week, title: w.title, ready, lecturesDone, lecturesTotal, done, behind }
+    })
+    const lecturesTotal = weeks.reduce((s, w) => s + w.lecturesTotal, 0)
+    const lecturesDone = weeks.reduce((s, w) => s + w.lecturesDone, 0)
+    const assessments = course.weeks.flatMap((w) => w.assessments)
+    const assessmentsTotal = assessments.length
+    const assessmentsDone = assessments.filter((a) => a.id in ticks).length
+    const weeksDone = weeks.filter((w) => w.done).length
+    const behindBy = weeks.filter((w) => w.behind).length
+    return {
+      id: course.id,
+      code: course.code,
+      title: course.title,
+      units: course.units,
+      kind: course.kind,
+      lecturesDone,
+      lecturesTotal,
+      assessmentsDone,
+      assessmentsTotal,
+      weeksDone,
+      weeksTotal: weeks.length,
+      behindBy,
+      pct: lecturesTotal > 0 ? lecturesDone / lecturesTotal : 0,
+      weeks,
+    }
+  })
+
+  return {
+    ...base,
+    class: klass ? { ...klass, role: target.role, group: target.group } : null,
+    stats,
+    readWeek: progress.readWeek,
+    courses,
+  }
 }

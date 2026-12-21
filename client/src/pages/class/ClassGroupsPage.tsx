@@ -112,7 +112,13 @@ const GroupCard = ({ classId, group, members }: GroupCardProps) => {
               <li key={m.id} className="flex items-center justify-between gap-2 py-1.5 text-[13px]">
                 <span className="flex min-w-0 items-center gap-1.5">
                   <WhatsAppLink name={m.name} whatsapp={m.whatsapp} />
-                  <span className="truncate">{m.name}</span>
+                  <Link
+                    to="/u/$userId"
+                    params={{ userId: m.id }}
+                    className="truncate font-medium transition hover:underline underline-offset-2"
+                  >
+                    {m.name}
+                  </Link>
                 </span>
                 {m.role === 'student' ? null : <span className="shrink-0 text-[11px] font-semibold text-ink-2">{roleLabel[m.role]}</span>}
               </li>
@@ -191,7 +197,13 @@ export const ClassGroupsPage = () => {
               <li key={m.id} className="flex items-center gap-2 rounded-full bg-paper py-1 pl-1 pr-3 text-[13px]">
                 <Avatar name={m.name} src={m.avatar} size={24} />
                 <WhatsAppLink name={m.name} whatsapp={m.whatsapp} />
-                {m.name}
+                <Link
+                  to="/u/$userId"
+                  params={{ userId: m.id }}
+                  className="font-medium transition hover:underline underline-offset-2"
+                >
+                  {m.name}
+                </Link>
               </li>
             ))}
           </ul>

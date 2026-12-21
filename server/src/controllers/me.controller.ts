@@ -2,7 +2,17 @@ import { authOf, memberOf } from '@/middlewares/auth'
 import { handle } from '@/middlewares/handle'
 import { listCourses } from '@/services/courses.service'
 import { listGroups } from '@/services/groups.service'
-import { finishSetup, getMe, getMyStats, getStarReaders, listNotifications, nudge, readNotifications, updateProfile } from '@/services/me.service'
+import {
+  finishSetup,
+  getMe,
+  getMyStats,
+  getStarReaders,
+  getUserProfile,
+  listNotifications,
+  nudge,
+  readNotifications,
+  updateProfile,
+} from '@/services/me.service'
 import { getProgress, setTick } from '@/services/progress.service'
 import { search } from '@/services/search.service'
 import { getGroupBoard, getLeaderboard, getQuietClassmates } from '@/services/standings.service'
@@ -56,3 +66,4 @@ export const nudgeClassmate = handle({ params: idParams('userId') }, async ({ pa
   await nudge(userId, classId, params.userId)
 })
 export const searchClass = handle({ query: searchQuery }, ({ query }, req) => search(memberOf(req).classId, query.q))
+export const userProfile = handle({ params: idParams('userId') }, ({ params }, req) => getUserProfile(authOf(req), params.userId))

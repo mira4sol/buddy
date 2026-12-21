@@ -128,6 +128,46 @@ export type MyStats = {
   team: GroupStanding | null
 }
 
+export type ProfileCourseWeek = {
+  week: number
+  title: string | null
+  ready: boolean
+  lecturesDone: number
+  lecturesTotal: number
+  done: boolean
+  behind: boolean
+}
+
+export type ProfileCourseProgress = {
+  id: string
+  code: string
+  title: string
+  units: number
+  kind: Course['kind']
+  lecturesDone: number
+  lecturesTotal: number
+  assessmentsDone: number
+  assessmentsTotal: number
+  weeksDone: number
+  weeksTotal: number
+  behindBy: number
+  pct: number
+  weeks: Array<ProfileCourseWeek>
+}
+
+export type UserProfile = {
+  id: string
+  name: string
+  avatar: string | null
+  email: string | null
+  whatsapp: string | null
+  joinedDay: string
+  class: Me['class']
+  stats: MyStats | null
+  readWeek: number
+  courses: Array<ProfileCourseProgress>
+}
+
 export type Notification = {
   id: string
   type: 'nudge' | 'reply'

@@ -31,6 +31,7 @@ import { Route as AppMeIndexRouteImport } from './routes/_app.me.index'
 import { Route as AppMeProgressRouteImport } from './routes/_app.me.progress'
 import { Route as AppRanksIndexRouteImport } from './routes/_app.ranks.index'
 import { Route as AppRanksStarsRouteImport } from './routes/_app.ranks.stars'
+import { Route as AppUUserIdRouteImport } from './routes/_app.u.$userId'
 import { Route as AppAdminSchoolsIndexRouteImport } from './routes/_app.admin.schools.index'
 import { Route as AppAdminSchoolsSchoolIdRouteImport } from './routes/_app.admin.schools.$schoolId'
 import { Route as AppAdminUniversitiesIndexRouteImport } from './routes/_app.admin.universities.index'
@@ -146,6 +147,11 @@ const AppRanksStarsRoute = AppRanksStarsRouteImport.update({
   path: '/ranks/stars',
   getParentRoute: () => AppRoute,
 } as any)
+const AppUUserIdRoute = AppUUserIdRouteImport.update({
+  id: '/u/$userId',
+  path: '/u/$userId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAdminSchoolsIndexRoute = AppAdminSchoolsIndexRouteImport.update({
   id: '/schools/',
   path: '/schools/',
@@ -191,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/courses/$courseId': typeof AppCoursesCourseIdRoute
   '/me/progress': typeof AppMeProgressRoute
   '/ranks/stars': typeof AppRanksStarsRoute
+  '/u/$userId': typeof AppUUserIdRoute
   '/admin/': typeof AppAdminIndexRoute
   '/class/': typeof AppClassIndexRoute
   '/courses/': typeof AppCoursesIndexRoute
@@ -217,6 +224,7 @@ export interface FileRoutesByTo {
   '/courses/$courseId': typeof AppCoursesCourseIdRoute
   '/me/progress': typeof AppMeProgressRoute
   '/ranks/stars': typeof AppRanksStarsRoute
+  '/u/$userId': typeof AppUUserIdRoute
   '/admin': typeof AppAdminIndexRoute
   '/class': typeof AppClassIndexRoute
   '/courses': typeof AppCoursesIndexRoute
@@ -247,6 +255,7 @@ export interface FileRoutesById {
   '/_app/courses/$courseId': typeof AppCoursesCourseIdRoute
   '/_app/me/progress': typeof AppMeProgressRoute
   '/_app/ranks/stars': typeof AppRanksStarsRoute
+  '/_app/u/$userId': typeof AppUUserIdRoute
   '/_app/admin/': typeof AppAdminIndexRoute
   '/_app/class/': typeof AppClassIndexRoute
   '/_app/courses/': typeof AppCoursesIndexRoute
@@ -277,6 +286,7 @@ export interface FileRouteTypes {
     | '/courses/$courseId'
     | '/me/progress'
     | '/ranks/stars'
+    | '/u/$userId'
     | '/admin/'
     | '/class/'
     | '/courses/'
@@ -303,6 +313,7 @@ export interface FileRouteTypes {
     | '/courses/$courseId'
     | '/me/progress'
     | '/ranks/stars'
+    | '/u/$userId'
     | '/admin'
     | '/class'
     | '/courses'
@@ -332,6 +343,7 @@ export interface FileRouteTypes {
     | '/_app/courses/$courseId'
     | '/_app/me/progress'
     | '/_app/ranks/stars'
+    | '/_app/u/$userId'
     | '/_app/admin/'
     | '/_app/class/'
     | '/_app/courses/'
@@ -507,6 +519,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRanksStarsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/u/$userId': {
+      id: '/_app/u/$userId'
+      path: '/u/$userId'
+      fullPath: '/u/$userId'
+      preLoaderRoute: typeof AppUUserIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/admin/schools/': {
       id: '/_app/admin/schools/'
       path: '/schools'
@@ -599,6 +618,7 @@ interface AppRouteChildren {
   AppCoursesCourseIdRoute: typeof AppCoursesCourseIdRoute
   AppMeProgressRoute: typeof AppMeProgressRoute
   AppRanksStarsRoute: typeof AppRanksStarsRoute
+  AppUUserIdRoute: typeof AppUUserIdRoute
   AppCoursesIndexRoute: typeof AppCoursesIndexRoute
   AppMeIndexRoute: typeof AppMeIndexRoute
   AppRanksIndexRoute: typeof AppRanksIndexRoute
@@ -612,6 +632,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCoursesCourseIdRoute: AppCoursesCourseIdRoute,
   AppMeProgressRoute: AppMeProgressRoute,
   AppRanksStarsRoute: AppRanksStarsRoute,
+  AppUUserIdRoute: AppUUserIdRoute,
   AppCoursesIndexRoute: AppCoursesIndexRoute,
   AppMeIndexRoute: AppMeIndexRoute,
   AppRanksIndexRoute: AppRanksIndexRoute,
