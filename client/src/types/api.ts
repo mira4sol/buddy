@@ -115,6 +115,7 @@ export type MyStats = {
   nextLevelXp: number
   coins: number
   streak: { current: number; best: number }
+  activeDays: Array<string>
   lecturesDone: number
   lecturesTotal: number
   weeksDone: number
@@ -205,14 +206,21 @@ export type QuietClassmate = Face & { userId: string; lastTickDay: string | null
 // ---- Feed ----
 
 export type FeedScope = 'class' | 'group'
+export type FeedFilter = 'all' | 'notes' | 'questions' | 'resources' | 'wins'
+export type PostTag = 'note' | 'question' | 'resource' | 'announcement'
 
 export type Post = {
   id: string
   kind: 'win' | 'note'
+  tag: PostTag | null
+  pinned: boolean
   authorId: string
   author: string
   avatar: string | null
+  authorRole: ClassRole | null
+  authorGroup: string | null
   body: string | null
+  courseId: string | null
   courseCode: string | null
   courseTitle: string | null
   week: number | null
@@ -221,7 +229,10 @@ export type Post = {
   reactions: number
   reacted: boolean
   replies: number
+  editedAt: string | null
   createdAt: string
+  canEdit: boolean
+  canPin: boolean
   canDelete: boolean
 }
 
@@ -230,6 +241,8 @@ export type Reply = {
   authorId: string
   author: string
   avatar: string | null
+  authorRole: ClassRole | null
+  authorGroup: string | null
   body: string
   createdAt: string
   canDelete: boolean

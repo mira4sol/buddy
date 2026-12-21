@@ -60,7 +60,7 @@ const byUrgency = (a: CourseSummary, b: CourseSummary) =>
 export const useTerm = () => {
   const today = useToday()
   const { term } = useMyClass()
-  const { streak } = useMyStats()
+  const { streak, activeDays } = useMyStats()
   const [{ data: courses }, { data: progress }] = useSuspenseQueries({
     queries: [studyQueries.courses(), studyQueries.progress()],
   })
@@ -74,7 +74,7 @@ export const useTerm = () => {
     summaries,
     /** Every course is read up to this week. */
     readWeek: progress.readWeek,
-    activeDays: new Set(Object.values(progress.ticks)),
+    activeDays: new Set([...activeDays, ...Object.values(progress.ticks)]),
     streak,
     weeksDone,
     weeksTotal,

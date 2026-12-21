@@ -105,6 +105,7 @@ export const getMyStats = async (userId: string, classId: string, groupId: strin
     ...levelFor(xp),
     coins: coinsFor(xp),
     streak: { current: stats.currentStreak, best: stats.bestStreak },
+    activeDays: stats.activeDays,
     lecturesDone: stats.lecturesDone,
     lecturesTotal: stats.lecturesTotal,
     weeksDone: stats.weeksDone,

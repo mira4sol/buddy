@@ -354,6 +354,18 @@ const tests = async ({ sql, issue, makeAdmin, adminInviteToken }: Kit) => {
   const stats = (await ada.get('/me/stats')).data
   check('level, coins, streak, badges and team', stats.level === 4 && stats.coins === 95 && stats.streak.current === 1 && stats.badges.some((b: Json) => b.id === 'rocket' && b.earned) && stats.team.name === 'Study group 2' && stats.weekRank === 1, stats)
   check('stars have five factors', stats.stars.factors.length === 5)
+  const yesterday = new Date(Date.now() - 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' })
+  await sql`insert into xp_events (user_id, kind, xp, day) values (${me.data.id}, 'daily_login', 5, ${yesterday}::date) on conflict do nothing`
+  const modStats = (await mod.get('/me/stats')).data
+  const boardAfterLogin = (await mod.get('/leaderboard?sort=xp&period=all')).data
+  check(
+    'daily check-ins count toward streak and activeDays even with zero ticks',
+    modStats.streak.current === 2 &&
+      modStats.streak.best === 2 &&
+      modStats.activeDays.includes(yesterday) &&
+      boardAfterLogin.find((r: Json) => r.userId === me.data.id)?.streak === 2,
+    { modStats, boardAfterLogin }
+  )
 
   section('Nudges and notifications')
   await sql`update item_ticks set completed_at = now() - interval '9 days' where user_id = ${bolaMe.id}`
@@ -398,6 +410,38 @@ const tests = async ({ sql, issue, makeAdmin, adminInviteToken }: Kit) => {
   expect('mark seen', await bola.post('/posts/seen'), 200)
   check('then zero', (await bola.get('/me')).data.feedNew === 0)
   expect('students can’t delete others’ notes', await bola.del(`/posts/${note.data.id}`), 403)
+  expect('students can’t post announcements', await ada.post('/posts', { body: 'Fake alert', tag: 'announcement' }), 403)
+  const cos102 = list[0]
+  const qPost = await ada.post('/posts', { body: 'How does $O(n \\log n)$ compare here?', tag: 'question', courseId: cos102.id })
+  expect('post a course-tagged question', qPost, 201)
+  check('new note is not marked edited', (await mod.get('/posts?filter=questions')).data.items[0].editedAt === null)
+  expect('others can’t edit your note', await bola.patch(`/posts/${qPost.data.id}`, { body: 'Hijack', tag: 'question', courseId: cos102.id }), 403)
+  expect('author can edit own note', await ada.patch(`/posts/${qPost.data.id}`, { body: 'Updated: $$O(n \\log n)$$', tag: 'question', courseId: cos102.id }), 200)
+  const filteredQ = (await mod.get(`/posts?filter=questions&courseId=${cos102.id}`)).data
+  check(
+    'filter by questions and courseId returns the updated post with editedAt and author metadata',
+    filteredQ.items.length === 1 &&
+      filteredQ.items[0].id === qPost.data.id &&
+      filteredQ.items[0].tag === 'question' &&
+      filteredQ.items[0].courseId === cos102.id &&
+      filteredQ.items[0].authorGroup === 'Study group 2' &&
+      filteredQ.items[0].editedAt !== null &&
+      filteredQ.items[0].body === 'Updated: $$O(n \\log n)$$',
+    filteredQ
+  )
+  check('filter by notes excludes wins', (await mod.get('/posts?filter=notes')).data.items.every((p: Json) => p.kind === 'note'))
+  check('filter by wins excludes notes', (await mod.get('/posts?filter=wins')).data.items.every((p: Json) => p.kind === 'win'))
+  const announcement = await mod.post('/posts', { body: 'Exam starts Monday', tag: 'announcement' })
+  expect('moderator can post announcement', announcement, 201)
+  expect('students can’t pin posts', await ada.put(`/posts/${announcement.data.id}/pin`), 403)
+  expect('moderator can pin a note', await mod.put(`/posts/${announcement.data.id}/pin`), 200)
+  const withPin = (await mod.get('/posts?limit=1')).data
+  check('pinned post sorts first and paginates with pinned cursor', withPin.items[0].id === announcement.data.id && withPin.items[0].pinned === true && withPin.nextCursor?.startsWith('p:'), withPin)
+  const afterPin = (await mod.get(`/posts?limit=5&cursor=${encodeURIComponent(withPin.nextCursor)}`)).data
+  check('page after pinned post contains unpinned posts without repeating the pinned one', afterPin.items.every((p: Json) => p.id !== announcement.data.id), afterPin)
+  expect('moderator can unpin a note', await mod.del(`/posts/${announcement.data.id}/pin`), 200)
+  expect('cleanup extra feed posts', await mod.del(`/posts/${qPost.data.id}`), 200)
+  expect('cleanup announcement', await mod.del(`/posts/${announcement.data.id}`), 200)
 
   section('Search')
   const found = (await mod.get('/search?q=physics')).data

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { Bell } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '#/lib/cn'
@@ -18,7 +19,7 @@ const message: Record<Notification['type'], string> = {
   reply: 'replied to your post',
 }
 
-const List = () => {
+const List = ({ onNavigate }: { onNavigate: () => void }) => {
   const now = useNow()
   const { data } = useQuery(meQueries.notifications())
   if (!data) return <Skeleton className="h-32" />
@@ -27,15 +28,34 @@ const List = () => {
   }
   return (
     <ul className="flex max-h-[60dvh] flex-col gap-1.5 overflow-y-auto">
-      {data.map((n) => (
-        <li key={n.id} className={cn('flex items-center gap-3 rounded-2xl p-3', n.read ? 'bg-surface' : 'bg-hl-soft ring-1 ring-hl')}>
-          <Avatar name={n.actor} src={n.avatar} size={36} />
-          <span className="text-[13px] leading-[18px]">
-            <b className="font-semibold">{n.actor}</b> {message[n.type]}
-            <span className="block text-[11px] text-ink-2">{formatAgo(n.createdAt, now)}</span>
-          </span>
-        </li>
-      ))}
+      {data.map((n) => {
+        const rowClass = cn('flex items-center gap-3 rounded-2xl p-3', n.read ? 'bg-surface' : 'bg-hl-soft ring-1 ring-hl')
+        const content = (
+          <>
+            <Avatar name={n.actor} src={n.avatar} size={36} />
+            <span className="text-[13px] leading-[18px]">
+              <b className="font-semibold">{n.actor}</b> {message[n.type]}
+              <span className="block text-[11px] text-ink-2">{formatAgo(n.createdAt, now)}</span>
+            </span>
+          </>
+        )
+        return (
+          <li key={n.id}>
+            {n.type === 'reply' && n.postId ? (
+              <Link
+                to="/feed"
+                search={{ post: n.postId }}
+                onClick={onNavigate}
+                className={cn(rowClass, 'transition hover:brightness-95')}
+              >
+                {content}
+              </Link>
+            ) : (
+              <div className={rowClass}>{content}</div>
+            )}
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -65,7 +85,7 @@ export const NotificationsButton = ({ className }: { className?: string }) => {
         {unread > 0 ? <span className="absolute right-2.5 top-2.5 size-2.5 rounded-full bg-hl ring-[1.5px] ring-ink" /> : null}
       </IconButton>
       <BottomSheet open={open} onClose={close} title="Notifications">
-        {open ? <List /> : null}
+        {open ? <List onNavigate={close} /> : null}
       </BottomSheet>
     </>
   )

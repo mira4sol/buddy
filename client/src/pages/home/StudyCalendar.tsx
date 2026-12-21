@@ -33,7 +33,7 @@ export const StudyCalendar = ({ term, className }: StudyCalendarProps) => {
       <div className="flex items-center justify-between gap-2">
         <div>
           <h2 className="text-[17px] font-semibold">{formatMonth(first)}</h2>
-          <div className="text-[11px] text-ink-2">Your study days and teaching weeks</div>
+          <div className="text-[11px] text-ink-2">Your active days and teaching weeks</div>
         </div>
         <div className="flex items-center gap-1">
           <IconButton label="Previous month" size={32} className="bg-paper" onClick={() => setOffset((o) => o - 1)}>
@@ -74,7 +74,7 @@ export const StudyCalendar = ({ term, className }: StudyCalendarProps) => {
                   return (
                     <td key={day} className={cn('py-0.5', i === 6 && 'rounded-r-xl')}>
                       <span
-                        aria-label={`${day}${studied ? ', studied' : ''}${isToday ? ', today' : ''}`}
+                        aria-label={`${day}${studied ? ', active' : ''}${isToday ? ', today' : ''}`}
                         className={cn(
                           'mx-auto flex size-8 items-center justify-center rounded-full text-[12px] font-medium',
                           !inMonth && 'text-ink-3/50',
@@ -103,7 +103,7 @@ export const StudyCalendar = ({ term, className }: StudyCalendarProps) => {
           <span className="font-normal text-ink-2">· best {streak.best}</span>
         </span>
         <span className="flex items-center gap-1.5 text-[11px] text-ink-2">
-          <span className="size-2.5 rounded-full bg-ink" /> Studied
+          <span className="size-2.5 rounded-full bg-ink" /> Active
         </span>
       </div>
     </Card>

@@ -277,7 +277,7 @@ type UserRow = {
   id: string; name: string; email: string; avatar: string | null; whatsapp: string | null; isAdmin: boolean
   role: ClassRole | null; classId: string | null; className: string | null; department: string | null
   schoolId: string | null; school: string | null; groupId: string | null; groupName: string | null
-  joinedDay: string; joinedAt: string; lastActiveDay: string | null; xp: number; weekPct: number; days: Array<string>
+  joinedDay: string; joinedAt: string; lastActiveDay: string | null; xp: number; weekPct: number; days: Array<string>; loginDays: Array<string>
 }
 
 /** Every account with its class, XP, streak and how much of this teaching week is ticked. */
@@ -304,7 +304,10 @@ export const listUsers = async () => {
       group by k.user_id
     ),
     xp as (
-      select user_id, sum(xp) as total, max(day) filter (where kind = 'daily_login') as last_active from xp_events group by user_id
+      select user_id, sum(xp) as total,
+             max(day) filter (where kind = 'daily_login') as last_active,
+             array_agg(distinct day::text) filter (where kind = 'daily_login') as login_days
+      from xp_events group by user_id
     ),
     ticks as (
       select user_id, array_agg(distinct (completed_at at time zone 'Africa/Lagos')::date::text) as days from item_ticks group by user_id
@@ -317,7 +320,8 @@ export const listUsers = async () => {
            xp.last_active::text as "lastActiveDay",
            coalesce(xp.total, 0)::int as xp,
            coalesce(wd.items::float / nullif(wt.items, 0), 0)::float as "weekPct",
-           coalesce(ticks.days, '{}') as days
+           coalesce(ticks.days, '{}') as days,
+           coalesce(xp.login_days, '{}') as "loginDays"
     from users u
     left join class_members m on m.user_id = u.id
     left join classes c on c.id = m.class_id
@@ -329,7 +333,7 @@ export const listUsers = async () => {
     left join xp on xp.user_id = u.id
     left join ticks on ticks.user_id = u.id
     order by u.full_name`)
-  return rows.map(({ days, ...user }) => ({ ...user, streak: streaks(days, today).current }))
+  return rows.map(({ days, loginDays, ...user }) => ({ ...user, streak: streaks([...days, ...loginDays], today).current }))
 }
 
 /** The numbers and charts on the admin overview. */

@@ -34,6 +34,8 @@ export type StudyStats = {
   daysLast28: number
   bestStreak: number
   currentStreak: number
+  /** Distinct Lagos days the student checked in or ticked an item. */
+  activeDays: Array<string>
   /** Ticks between 22:00 and 04:59, and 05:00 and 08:59. */
   nightTicks: number
   earlyTicks: number

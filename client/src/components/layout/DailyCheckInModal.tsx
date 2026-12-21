@@ -141,7 +141,7 @@ export const DailyCheckInModal = ({ xp, hasClass, onClose }: DailyCheckInModalPr
             You showed up today!
           </h2>
           <p className="mt-1 text-[13px] leading-5 text-white/65">
-            Earned for opening Buddy today. Tick a lecture to keep your study streak moving.
+            Earned for opening Buddy today. Come back every day to keep your streak going.
           </p>
         </div>
 

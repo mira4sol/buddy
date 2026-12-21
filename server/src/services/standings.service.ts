@@ -57,6 +57,7 @@ const classTable = async (classId: string) => {
       xpAll: number
       xpWeek: number
       xpLastWeek: number
+      loginDays: Array<string>
       days: Array<string>
       itemsWeek: number
     }>(sql`
@@ -66,6 +67,7 @@ const classTable = async (classId: string) => {
              coalesce(x.total, 0)::int as "xpAll",
              coalesce(x.week, 0)::int as "xpWeek",
              coalesce(x.last_week, 0)::int as "xpLastWeek",
+             coalesce(x.login_days, '{}') as "loginDays",
              coalesce(k.days, '{}') as days,
              coalesce(k.this_week, 0)::int as "itemsWeek"
       from class_members m
@@ -74,7 +76,8 @@ const classTable = async (classId: string) => {
       left join lateral (
         select sum(e.xp) as total,
                sum(e.xp) filter (where e.day >= ${monday}::date) as week,
-               sum(e.xp) filter (where e.day >= ${addDays(monday, -7)}::date and e.day < ${monday}::date) as last_week
+               sum(e.xp) filter (where e.day >= ${addDays(monday, -7)}::date and e.day < ${monday}::date) as last_week,
+               array_agg(distinct e.day::text) filter (where e.kind = 'daily_login') as login_days
         from xp_events e where e.user_id = u.id
       ) x on true
       left join lateral (
@@ -87,7 +90,7 @@ const classTable = async (classId: string) => {
   ])
   return people.map((p) => ({
     ...p,
-    streak: streaks(p.days, today).current,
+    streak: streaks([...p.days, ...p.loginDays], today).current,
     lastTickDay: [...p.days].sort().at(-1) ?? null,
     readWeek: weeks.get(p.userId)?.readWeek ?? 0,
     weeksDone: weeks.get(p.userId)?.weeksDone ?? 0,
@@ -169,7 +172,7 @@ export const getQuietClassmates = async (classId: string, viewerId: string) => {
 
 const emptyStats: StudyStats = {
   lecturesDone: 0, lecturesTotal: 0, assessmentsDone: 0, assessmentsTotal: 0, weeksDone: 0, weeksOnTime: 0, weeksDue: 0,
-  daysLast28: 0, bestStreak: 0, currentStreak: 0, nightTicks: 0, earlyTicks: 0, ticks: 0,
+  daysLast28: 0, bestStreak: 0, currentStreak: 0, activeDays: [], nightTicks: 0, earlyTicks: 0, ticks: 0,
 }
 
 /** What stars and badges are computed from, per student, for the active semester. */
@@ -179,7 +182,7 @@ export const studyStats = async (classId: string, userId?: string) => {
   const termId = term?.id ?? null
   const dueWeekCutoff = term ? (term.status === 'past' ? term.weeks + 1 : term.currentWeek) : 0
   const only = (column: string) => (userId ? sql`and ${sql.raw(column)} = ${userId}` : sql``)
-  const [totals, ticks, weeks] = await Promise.all([
+  const [totals, ticks, logins, weeks] = await Promise.all([
     db.execute<{ lectures: number; assessments: number; weeksDue: number }>(sql`
       select (count(*) filter (where i.type = 'lecture'))::int as lectures,
              (count(*) filter (where i.type = 'assessment'))::int as assessments,
@@ -209,6 +212,13 @@ export const studyStats = async (classId: string, userId?: string) => {
       ) l on k.item_id is not null
       where m.class_id = ${classId} ${only('m.user_id')}
       group by m.user_id`),
+    db.execute<{ userId: string; days: Array<string> }>(sql`
+      select m.user_id as "userId",
+             coalesce(array_agg(distinct e.day::text) filter (where e.day is not null), '{}') as days
+      from class_members m
+      left join xp_events e on e.user_id = m.user_id and e.kind = 'daily_login'
+      where m.class_id = ${classId} ${only('m.user_id')}
+      group by m.user_id`),
     db.execute<{ userId: string; done: number; onTime: number }>(sql`
       select f.user_id as "userId", count(*)::int as done,
              (count(*) filter (where f.week < ${dueWeekCutoff} and f.finished < ${term?.startsOn ?? today}::date + f.week * 7))::int as "onTime"
@@ -225,11 +235,13 @@ export const studyStats = async (classId: string, userId?: string) => {
       group by f.user_id`),
   ])
   const total = totals[0]
+  const loginsOf = new Map(logins.map((l) => [l.userId, l.days]))
   const weeksOf = new Map(weeks.map((w) => [w.userId, w]))
   const since = addDays(today, -27)
   return new Map(
     ticks.map((t): [string, StudyStats] => {
-      const streak = streaks(t.days, today)
+      const activeDays = [...new Set([...t.days, ...(loginsOf.get(t.userId) ?? [])])].sort()
+      const streak = streaks(activeDays, today)
       return [
         t.userId,
         {
@@ -243,6 +255,7 @@ export const studyStats = async (classId: string, userId?: string) => {
           daysLast28: t.days.filter((d) => d >= since).length,
           bestStreak: streak.best,
           currentStreak: streak.current,
+          activeDays,
           nightTicks: t.night,
           earlyTicks: t.early,
           ticks: t.ticks,

@@ -3,7 +3,7 @@ import { authOf, memberOf } from '@/middlewares/auth'
 import { handle } from '@/middlewares/handle'
 import * as feed from '@/services/feed.service'
 import { idParams } from '@/utils/dto/common.dto'
-import { feedQuery, noteSchema, replySchema } from '@/utils/dto/social.dto'
+import { editNoteSchema, feedQuery, noteSchema, replySchema } from '@/utils/dto/social.dto'
 
 const viewer = (req: Request) => {
   const { userId, classId, studyGroupId, role } = memberOf(req)
@@ -12,12 +12,19 @@ const viewer = (req: Request) => {
 
 export const list = handle({ query: feedQuery }, ({ query }, req) => feed.listPosts(viewer(req), query))
 export const create = handle({ body: noteSchema }, ({ body }, req, res) => {
-  const { userId, classId } = viewer(req)
   res.status(201)
-  return feed.createNote(userId, classId, body.body)
+  return feed.createNote(viewer(req), body)
 })
+export const update = handle({ params: idParams('postId'), body: editNoteSchema }, ({ params, body }, req) =>
+  feed.updateNote(viewer(req), params.postId, body)
+)
 export const remove = handle({ params: idParams('postId') }, ({ params }, req) => feed.deletePost(viewer(req), params.postId))
 export const seen = handle({}, (_input, req) => feed.markFeedSeen(viewer(req).userId))
+
+const pinning = (pinned: boolean) =>
+  handle({ params: idParams('postId') }, ({ params }, req) => feed.setPinned(viewer(req), params.postId, pinned))
+export const pin = pinning(true)
+export const unpin = pinning(false)
 
 const reaction = (on: boolean) =>
   handle({ params: idParams('postId') }, ({ params }, req) => {

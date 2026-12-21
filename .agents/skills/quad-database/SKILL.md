@@ -50,7 +50,7 @@ universities → academic_calendars ──────────────�
 | `week_items` | `type` (`lecture`, `assessment`), `position`, `title`, `kind`, `url`, `pdf_url`, `pdf_file_url`, `xp` | a week with no separate lectures has **one lecture with a null title**: the week itself. `xp` is for assessments only |
 | `item_ticks` | a row = ticked done | primary key (user, item) |
 | `xp_events` | the XP ledger: `kind` (`week`, `assessment`, `daily_login`), `xp`, `day`, `week_id`, `item_id` | partial unique indexes mean nothing is awarded twice; the amount is kept as earned, so changing a setting never rewrites history |
-| `posts` | `kind` `win` (has `week_id`) or `note` (has `body`) | one win per author and week |
+| `posts` | `kind` `win` (has `week_id`) or `note` (has `body`, `tag` `note`/`question`/`resource`/`announcement`, optional `course_id`, optional `pinned_at`, optional `edited_at`) | one win per author and week; only reps/moderators/admins can post `announcement` or pin |
 | `post_reactions`, `post_replies` | one reaction per person; replies | |
 | `notifications` | `nudge` or `reply`, with actor, `day`, `read_at` | one nudge per pair per day (partial unique index) |
 
@@ -69,7 +69,7 @@ universities → academic_calendars ──────────────�
 | --- | --- |
 | XP, weekly XP, rank, change arrow | `sum(xp_events.xp)`, by `day` for weeks |
 | Level, coins, reader stars, badges | `server/src/utils/constants/game.ts` from XP and ticks |
-| Streak, study days | distinct Lagos days in `item_ticks` |
+| Streak, active days | distinct Lagos days across `daily_login` `xp_events` and `item_ticks` (`daysLast28` study days = `item_ticks`) |
 | Week read, weeks done, progress % | ticks against the term's lectures |
 | Study group score, "read today" | its members' XP and ticks |
 | Invite status and "joined" count | `expires_on`, `used_at`, `revoked_at`; `count(*)` on `class_members.invite_link_id` (or `used_at` for admin invites) |

@@ -1,0 +1,3 @@
+ALTER TABLE "posts" DROP CONSTRAINT "posts_shape";--> statement-breakpoint
+ALTER TABLE "posts" ADD COLUMN "edited_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "posts" ADD CONSTRAINT "posts_shape" CHECK (case "posts"."kind" when 'win' then "posts"."week_id" is not null and "posts"."body" is null and "posts"."tag" is null and "posts"."course_id" is null and "posts"."pinned_at" is null and "posts"."edited_at" is null else "posts"."week_id" is null and "posts"."body" is not null and "posts"."tag" is not null end);

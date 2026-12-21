@@ -37,6 +37,7 @@ export const lectureKind = pgEnum('lecture_kind', [
 ])
 export const xpKind = pgEnum('xp_kind', ['week', 'assessment', 'daily_login'])
 export const postKind = pgEnum('post_kind', ['win', 'note'])
+export const postTag = pgEnum('post_tag', ['note', 'question', 'resource', 'announcement'])
 export const notificationType = pgEnum('notification_type', ['nudge', 'reply'])
 
 // ---- Academic: university -> school -> department -> class -> term ----
@@ -403,18 +404,27 @@ export const posts = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     kind: postKind().notNull(),
+    /** Note category; null on automatic wins. */
+    tag: postTag(),
+    /** Optional course tagged on a note; null on wins (whose course comes from weekId). */
+    courseId: uuid().references(() => courses.id, { onDelete: 'set null' }),
     /** A note's text; null on wins, whose text comes from the week. */
     body: text(),
     /** The finished week behind an automatic win post. */
     weekId: uuid().references(() => courseWeeks.id, { onDelete: 'cascade' }),
+    /** Non-null when a rep, moderator or admin pinned this note to the top of the feed. */
+    pinnedAt: timestamp({ withTimezone: true }),
+    /** Non-null once the author edits the note. */
+    editedAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [
     index().on(t.classId, t.createdAt.desc()),
+    index().on(t.courseId),
     unique().on(t.authorId, t.weekId),
     check(
       'posts_shape',
-      sql`(${t.kind} = 'win') = (${t.weekId} is not null) and (${t.kind} = 'note') = (${t.body} is not null)`
+      sql`case ${t.kind} when 'win' then ${t.weekId} is not null and ${t.body} is null and ${t.tag} is null and ${t.courseId} is null and ${t.pinnedAt} is null and ${t.editedAt} is null else ${t.weekId} is null and ${t.body} is not null and ${t.tag} is not null end`
     ),
   ]
 )
@@ -492,3 +502,4 @@ export const weekItemsRelations = relations(weekItems, ({ one }) => ({
 
 export type ClassRole = (typeof classRole.enumValues)[number]
 export type InviteKind = (typeof inviteKind.enumValues)[number]
+export type PostTag = (typeof postTag.enumValues)[number]
