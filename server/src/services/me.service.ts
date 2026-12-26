@@ -49,7 +49,9 @@ export const getMe = async ({ userId, isAdmin, member }: Auth) => {
       ? db
           .select({ n: count() })
           .from(posts)
-          .where(and(eq(posts.classId, member.classId), ne(posts.authorId, userId), gt(posts.createdAt, feedSeenAt)))
+          .where(
+            and(eq(posts.classId, member.classId), eq(posts.kind, 'note'), ne(posts.authorId, userId), gt(posts.createdAt, feedSeenAt))
+          )
       : [{ n: 0 }],
   ])
   return {
@@ -142,11 +144,12 @@ export const getStarReaders = async (classId: string) => {
 }
 
 export const listNotifications = async (userId: string) =>
-  db.execute<{ id: string; type: 'nudge' | 'reply'; actor: string; avatar: string | null; postId: string | null; read: boolean; createdAt: string }>(sql`
-    select n.id, n.type, u.full_name as actor, u.avatar_url as avatar, n.post_id as "postId",
+  db.execute<{ id: string; type: 'nudge' | 'reply'; actor: string; avatar: string | null; postId: string | null; postKind: 'win' | 'note' | null; read: boolean; createdAt: string }>(sql`
+    select n.id, n.type, u.full_name as actor, u.avatar_url as avatar, n.post_id as "postId", p.kind as "postKind",
            n.read_at is not null as read,
            to_char(n.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as "createdAt"
     from notifications n join users u on u.id = n.actor_id
+    left join posts p on p.id = n.post_id
     where n.user_id = ${userId}
     order by n.created_at desc limit 30`)
 

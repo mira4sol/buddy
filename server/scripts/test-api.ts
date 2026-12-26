@@ -420,15 +420,16 @@ const tests = async ({ sql, issue, makeAdmin, adminInviteToken }: Kit) => {
   check('count clears', (await bola.get('/me')).data.unread === 0)
 
   section('Feed')
-  const feed = (await mod.get('/posts?limit=5')).data
+  check('wins stay out of the default feed', (await mod.get('/posts')).data.items.length === 0)
+  const feed = (await mod.get('/posts?filter=wins&limit=5')).data
   check('finished weeks post themselves, newest first, in pages', feed.items.length === 5 && feed.items[0].kind === 'win' && feed.nextCursor)
   const seen = new Set<string>(feed.items.map((p: Json) => p.id))
   for (let cursor = feed.nextCursor; cursor; ) {
-    const page = (await mod.get(`/posts?limit=5&cursor=${encodeURIComponent(cursor)}`)).data
+    const page = (await mod.get(`/posts?filter=wins&limit=5&cursor=${encodeURIComponent(cursor)}`)).data
     for (const p of page.items) seen.add(p.id)
     cursor = page.nextCursor
   }
-  check('paging reaches all 18 posts without repeats', seen.size === 18, seen.size)
+  check('paging reaches all 18 wins without repeats', seen.size === 18, seen.size)
   expect('a bad cursor is a 400', await mod.get('/posts?cursor=zzz'), 400)
   const note = await ada.post('/posts', { body: 'Week 4 formulas, 100% useful' })
   expect('post a note', note, 201)
@@ -440,11 +441,13 @@ const tests = async ({ sql, issue, makeAdmin, adminInviteToken }: Kit) => {
   expect('take it back', await mod.del(`/posts/${note.data.id}/reaction`), 200)
   const reply = await bola.post(`/posts/${note.data.id}/replies`, { body: 'Thank you!' })
   expect('reply', reply, 201)
-  check('author is notified', (await ada.get('/me/notifications')).data[0].type === 'reply')
+  const replied = (await ada.get('/me/notifications')).data[0]
+  check('author is notified, with the kind of post', replied.type === 'reply' && replied.postKind === 'note', replied)
   check('replies list', (await ada.get(`/posts/${note.data.id}/replies`)).data[0].body === 'Thank you!')
   expect('others can’t delete a reply', await ada.del(`/posts/replies/${reply.data.id}`), 403)
   expect('its author can', await bola.del(`/posts/replies/${reply.data.id}`), 200)
-  check('new posts are counted until seen', (await bola.get('/me')).data.feedNew > 0)
+  await sql`update class_members set feed_seen_at = now() - interval '1 day' where user_id = ${bolaMe.id}`
+  check('new notes are counted until seen, wins are not', (await bola.get('/me')).data.feedNew === 1)
   expect('mark seen', await bola.post('/posts/seen'), 200)
   check('then zero', (await bola.get('/me')).data.feedNew === 0)
   expect('students can’t delete others’ notes', await bola.del(`/posts/${note.data.id}`), 403)
@@ -467,6 +470,7 @@ const tests = async ({ sql, issue, makeAdmin, adminInviteToken }: Kit) => {
       filteredQ.items[0].body === 'Updated: $$O(n \\log n)$$',
     filteredQ
   )
+  check('all excludes wins', (await mod.get('/posts?filter=all')).data.items.every((p: Json) => p.kind === 'note'))
   check('filter by notes excludes wins', (await mod.get('/posts?filter=notes')).data.items.every((p: Json) => p.kind === 'note'))
   check('filter by wins excludes notes', (await mod.get('/posts?filter=wins')).data.items.every((p: Json) => p.kind === 'win'))
   const announcement = await mod.post('/posts', { body: 'Exam starts Monday', tag: 'announcement' })

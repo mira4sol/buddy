@@ -51,14 +51,14 @@ const readCursor = (cursor: string) => {
 }
 
 const filterSql = (filter: FeedFilter) => {
-  if (filter === 'notes') return sql`and p.kind = 'note'`
   if (filter === 'questions') return sql`and p.kind = 'note' and p.tag = 'question'`
   if (filter === 'resources') return sql`and p.kind = 'note' and p.tag = 'resource'`
   if (filter === 'wins') return sql`and p.kind = 'win'`
-  return sql``
+  // `all` too: with a whole class finishing weeks, wins would bury the notes, so they only load on their own.
+  return sql`and p.kind = 'note'`
 }
 
-/** Pinned notes first, then newest first: finished weeks and notes from the class or viewer's study group. */
+/** Pinned notes first, then newest first, from the class or viewer's study group. Wins only come with the `wins` filter. */
 export const listPosts = async (
   viewer: Viewer,
   input: { scope: 'class' | 'group'; filter: FeedFilter; courseId?: string; cursor?: string; limit: number }

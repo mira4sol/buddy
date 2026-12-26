@@ -46,3 +46,5 @@ export const FEED_FILTERS: ReadonlyArray<{ value: FeedFilter; label: string }> =
   { value: 'resources', label: 'Resources' },
   { value: 'wins', label: 'Wins' },
 ]
+
+export const isFeedFilter = (value: unknown): value is FeedFilter => FEED_FILTERS.some((f) => f.value === value)

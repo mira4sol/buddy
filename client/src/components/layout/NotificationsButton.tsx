@@ -44,7 +44,7 @@ const List = ({ onNavigate }: { onNavigate: () => void }) => {
             {n.type === 'reply' && n.postId ? (
               <Link
                 to="/feed"
-                search={{ post: n.postId }}
+                search={{ post: n.postId, filter: n.postKind === 'win' ? 'wins' : undefined }}
                 onClick={onNavigate}
                 className={cn(rowClass, 'transition hover:brightness-95')}
               >

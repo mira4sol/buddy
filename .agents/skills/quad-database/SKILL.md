@@ -74,7 +74,7 @@ universities → academic_calendars ──────────────�
 | Study group score, "read today" | its members' XP and ticks |
 | Invite status and "joined" count | `expires_on`, `used_at`, `revoked_at`; `count(*)` on `class_members.invite_link_id` (or `used_at` for admin invites) |
 | Needs setup | a class member whose `whatsapp` is null (the setup page saves it together with the group) |
-| New posts, unread bell | `class_members.feed_seen_at`; `notifications.read_at is null` |
+| New posts (notes only, not wins), unread bell | `class_members.feed_seen_at`; `notifications.read_at is null` |
 | Reaction and reply counts | `count(*)` |
 
 The shared queries for these are in `services/progress.service.ts` and `services/standings.service.ts`. Reuse them.

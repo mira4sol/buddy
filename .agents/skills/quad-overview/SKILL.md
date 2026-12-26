@@ -44,7 +44,7 @@ Student tabs (Home, Courses, Ranks, Feed, Me):
 - **Home (`/`):** "This week" card: teaching week, week read, catch-up and this week's lectures with tick boxes; study calendar, weekly XP and rank, course list. Desktop header has search (courses, people, notes), coins and the bell.
 - **Courses (`/courses`):** semester summary and every course, behind → due → done, filterable. A course page lists its weeks; each lecture has up to three links (the LMS lesson, the LMS PDF page, and the PDF file in Quad's viewer), and assessments sit after their week.
 - **Ranks (`/ranks`):** the class by XP (this week or all time) or by week read, with everyone's week read in both; Reader stars; "Needs a push" (5+ days without a tick, one nudge per person per day); study groups by weekly XP. `/ranks/stars` breaks the stars down.
-- **Feed (`/feed`):** class or team; automatic wins, notes, one reaction, replies, delete your own (reps, moderators and admins may delete any).
+- **Feed (`/feed`):** class or team; notes (All never includes wins), automatic wins under their own Wins filter, one reaction, replies, delete your own (reps, moderators and admins may delete any).
 - **Me (`/me`):** level, streak, coins, badges, semester progress (`/me/progress`), WhatsApp number, sign out.
 
 Class console (`/class`; moderators, reps, admins): Courses (add; weeks 1–12 are created at once; per week a title, up to 8 lectures, up to 4 assessments, optional own XP), Groups, Moderators, Invite links, Settings (semesters and XP). Admins switch class in the header.

@@ -38,6 +38,12 @@ type PostListProps = {
   focusedPostId?: string
 }
 
+const emptyMessage = (filter: FeedFilter, courseId: string | null) => {
+  if (filter === 'wins') return 'Finished weeks show up here by themselves. Tick off a week to post one.'
+  if (filter !== 'all' || courseId) return 'No posts match this filter yet. Try switching back to All or share the first note above.'
+  return 'Be the first: share a note or ask a question above. Finished weeks are under Wins.'
+}
+
 const PostList = ({ scope, filter, courseId, courses, focusedPostId }: PostListProps) => {
   const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteQuery(
     feedQueries.posts(scope, filter, courseId),
@@ -54,9 +60,7 @@ const PostList = ({ scope, filter, courseId, courses, focusedPostId }: PostListP
   if (posts.length === 0) {
     return (
       <EmptyState icon={MessageSquareText} title="Nothing here yet">
-        {filter !== 'all' || courseId
-          ? 'No posts match this filter yet. Try switching back to All or share the first note above.'
-          : 'Finished weeks show up here by themselves. Be the first: tick off a week, or share a note above.'}
+        {emptyMessage(filter, courseId)}
       </EmptyState>
     )
   }
@@ -80,12 +84,17 @@ const PostList = ({ scope, filter, courseId, courses, focusedPostId }: PostListP
   )
 }
 
-export const FeedPage = ({ focusedPostId }: { focusedPostId?: string }) => {
+type FeedPageProps = {
+  filter: FeedFilter
+  onFilterChange: (filter: FeedFilter) => void
+  focusedPostId?: string
+}
+
+export const FeedPage = ({ filter, onFilterChange, focusedPostId }: FeedPageProps) => {
   const isDesktop = useIsDesktop()
   const { feedNew } = useMe()
   const queryClient = useQueryClient()
   const [scope, setScope] = useState<FeedScope>('class')
-  const [filter, setFilter] = useState<FeedFilter>('all')
   const [courseId, setCourseId] = useState<string | null>(null)
   const { data: courses = [] } = useQuery(studyQueries.courses())
 
@@ -109,7 +118,7 @@ export const FeedPage = ({ focusedPostId }: { focusedPostId?: string }) => {
           key={f.value}
           type="button"
           aria-pressed={filter === f.value}
-          onClick={() => setFilter(f.value)}
+          onClick={() => onFilterChange(f.value)}
           className={cn(
             'rounded-full px-3 py-1.5 text-[12px] font-semibold transition',
             filter === f.value ? 'bg-ink text-hl' : 'bg-surface text-ink-2 shadow-card hover:text-ink',

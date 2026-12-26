@@ -174,6 +174,7 @@ export type Notification = {
   actor: string
   avatar: string | null
   postId: string | null
+  postKind: 'win' | 'note' | null
   read: boolean
   createdAt: string
 }
